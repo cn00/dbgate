@@ -175,6 +175,42 @@ yarn build:app:local
 yarn start:app:local
 ```
 
+## Build a Windows x64 ZIP locally
+
+Run `build.bat` from Windows Command Prompt (`cmd.exe`). The script uses batch,
+Node.js and `yarn.cmd`; it does not invoke PowerShell or `.ps1` scripts.
+Install Windows x64 Node.js 22 and Yarn Classic 1.x on `PATH`, matching
+`.github/workflows/build-app.yaml`. For native dependencies, prepare Python 3.11
+with pip/setuptools and Visual Studio C++ Build Tools with a Windows SDK.
+If needed, set `npm_config_python` to the full path of `python.exe`.
+
+```bat
+build.bat --check
+build.bat
+```
+
+`--check` checks Node and Yarn without downloading or building; it does not check
+Python or C++ tools. The build follows the pipeline's community preparation,
+library/plugin compilation and API/UI build, then runs
+`yarn.cmd dist --win zip --x64` (including the `predist` asset copy).
+The output is `app\dist\dbgate-<version>-win_x64.zip`; extract it and run `DbGate.exe`.
+The local ZIP is unsigned and is not published. No ARM64 or NSIS target is built.
+
+The default HTTP/HTTPS proxy is `http://165.225.112.16:10015`, scoped to the script
+process. Override it with `set "BUILD_PROXY=http://host:port"`, or use
+`set "BUILD_PROXY=none"` for direct access. Dependency and Electron downloads
+require network access. On network, authentication or certificate failures,
+stop the build and resolve access before rerunning; do not disable certificate checks.
+
+As in the pipeline, preparation updates package manifests, version metadata and
+generated plugin content in place, and Yarn may update lockfiles. Use a dedicated
+checkout if you need to keep your development tree untouched. The script stops
+on a failed command and returns a nonzero exit code. To save the console output:
+
+```bat
+build.bat > build-windows.log 2>&1
+```
+
 ## Running tests
 
 Unit tests (e.g. in `dbgate-tools`):
