@@ -1,19 +1,23 @@
 const { filterName, getLogger, extractErrorLogData } = require('dbgate-tools');
 const logger = getLogger('jsldata');
-const { jsldir, archivedir } = require('../utility/directories');
 const fs = require('fs');
-const path = require('path');
 const lineReader = require('line-reader');
 const _ = require('lodash');
 const { __ } = require('lodash/fp');
-const DatastoreProxy = require('../utility/DatastoreProxy');
+const DatastoreCache = require('../utility/DatastoreCache');
 const getJslFileName = require('../utility/getJslFileName');
+const { openJslFileForWrite, openJslFileForRead } = getJslFileName;
 const JsonLinesDatastore = require('../utility/JsonLinesDatastore');
 const requirePluginFunction = require('../utility/requirePluginFunction');
 const socket = require('../utility/socket');
 const crypto = require('crypto');
 const dbgateApi = require('../shell');
 const { ChartProcessor } = require('dbgate-datalib');
+
+const datastoreCache = new DatastoreCache(
+  (jslid, formatterFunction) => new JsonLinesDatastore(getJslFileName(jslid), formatterFunction),
+  err => logger.error(extractErrorLogData(err), 'DBGM-00000 Error closing cached result reader')
+);
 
 function readFirstLine(file) {
   return new Promise((resolve, reject) => {
@@ -38,95 +42,8 @@ function readFirstLine(file) {
 }
 
 module.exports = {
-  datastores: {},
-
-  // closeReader(jslid) {
-  //   // console.log('CLOSING READER');
-  //   if (!this.openedReaders[jslid]) return Promise.resolve();
-  //   return new Promise((resolve, reject) => {
-  //     this.openedReaders[jslid].reader.close((err) => {
-  //       if (err) reject(err);
-  //       delete this.openedReaders[jslid];
-  //       resolve();
-  //     });
-  //   });
-  // },
-
-  // readLine(readerInfo) {
-  //   return new Promise((resolve, reject) => {
-  //     const { reader } = readerInfo;
-  //     if (!reader.hasNextLine()) {
-  //       resolve(null);
-  //       return;
-  //     }
-  //     reader.nextLine((err, line) => {
-  //       if (readerInfo.readedSchemaRow) readerInfo.readedDataRowCount += 1;
-  //       else readerInfo.readedSchemaRow = true;
-  //       if (err) reject(err);
-  //       resolve(line);
-  //     });
-  //   });
-  // },
-
-  // openReader(jslid) {
-  //   // console.log('OPENING READER');
-  //   // console.log(
-  //   //   'OPENING READER, LINES=',
-  //   //   fs.readFileSync(path.join(jsldir(), `${jslid}.jsonl`), 'utf-8').split('\n').length
-  //   // );
-  //   const file = getJslFileName(jslid);
-  //   return new Promise((resolve, reject) =>
-  //     lineReader.open(file, (err, reader) => {
-  //       if (err) reject(err);
-  //       const readerInfo = {
-  //         reader,
-  //         readedDataRowCount: 0,
-  //         readedSchemaRow: false,
-  //         isReading: true,
-  //       };
-  //       this.openedReaders[jslid] = readerInfo;
-  //       resolve(readerInfo);
-  //     })
-  //   );
-  // },
-
-  // async ensureReader(jslid, offset) {
-  //   if (this.openedReaders[jslid] && this.openedReaders[jslid].readedDataRowCount > offset) {
-  //     await this.closeReader(jslid);
-  //   }
-  //   let readerInfo = this.openedReaders[jslid];
-  //   if (!this.openedReaders[jslid]) {
-  //     readerInfo = await this.openReader(jslid);
-  //   }
-  //   readerInfo.isReading = true;
-  //   if (!readerInfo.readedSchemaRow) {
-  //     await this.readLine(readerInfo); // skip structure
-  //   }
-  //   while (readerInfo.readedDataRowCount < offset) {
-  //     await this.readLine(readerInfo);
-  //   }
-  //   return readerInfo;
-  // },
-
-  async ensureDatastore(jslid, formatterFunction) {
-    let datastore = this.datastores[jslid];
-    if (!datastore || datastore.formatterFunction != formatterFunction) {
-      if (datastore) {
-        datastore._closeReader();
-      }
-      datastore = new JsonLinesDatastore(getJslFileName(jslid), formatterFunction);
-      // datastore = new DatastoreProxy(getJslFileName(jslid));
-      this.datastores[jslid] = datastore;
-    }
-    return datastore;
-  },
-
   async closeDataStore(jslid) {
-    const datastore = this.datastores[jslid];
-    if (datastore) {
-      await datastore._closeReader();
-      delete this.datastores[jslid];
-    }
+    await datastoreCache.close(jslid);
   },
 
   getInfo_meta: true,
@@ -156,8 +73,9 @@ module.exports = {
     if (!fs.existsSync(fileName)) {
       return [];
     }
-    const datastore = await this.ensureDatastore(jslid, formatterFunction);
-    return datastore.getRows(offset, limit, _.isEmpty(filters) ? null : filters, _.isEmpty(sort) ? null : sort);
+    return datastoreCache.use(jslid, formatterFunction, datastore =>
+      datastore.getRows(offset, limit, _.isEmpty(filters) ? null : filters, _.isEmpty(sort) ? null : sort)
+    );
   },
 
   exists_meta: true,
@@ -170,51 +88,39 @@ module.exports = {
     method: 'get',
     raw: true,
   },
-  streamRows(req, res) {
+  async streamRows(req, res) {
     const { jslid } = req.query;
     if (!jslid) {
       res.status(400).json({ apiErrorMessage: 'Missing jslid' });
       return;
     }
 
-    // Reject file:// jslids — they resolve to arbitrary server-side paths
-    if (jslid.startsWith('file://')) {
-      res.status(403).json({ apiErrorMessage: 'Forbidden jslid scheme' });
-      return;
-    }
-
-    const fileName = getJslFileName(jslid);
-
-    if (!fs.existsSync(fileName)) {
-      res.status(404).json({ apiErrorMessage: 'File not found' });
-      return;
-    }
-
-    // Dereference symlinks and normalize case (Windows) before the allow-list check.
-    // realpathSync is safe here because existsSync confirmed the file is present.
-    // path.resolve() alone cannot dereference symlinks, so a symlink inside an allowed
-    // root could otherwise point to an arbitrary external path.
-    const normalize = p => (process.platform === 'win32' ? p.toLowerCase() : p);
-    const resolveRoot = r => { try { return fs.realpathSync(r); } catch { return path.resolve(r); } };
-
-    let realFile;
+    // getJslFileName confines the resolved path to the managed data directories for every
+    // jslid form, so this route no longer needs an allow-list check of its own - having one
+    // here and nowhere else is how the write routes below ended up unprotected.
+    //
+    // The stream is then built on the descriptor openJslFileForRead vouched for, not on the
+    // path. Handing the approved name back to createReadStream would read whatever that name
+    // resolves to by the time the stream opens it, which is not what was approved.
+    let handle;
     try {
-      realFile = fs.realpathSync(fileName);
-    } catch {
+      handle = await openJslFileForRead(jslid);
+    } catch (err) {
+      if (err?.code == 'ENOENT') {
+        res.status(404).json({ apiErrorMessage: 'File not found' });
+        return;
+      }
+      logger.warn({ jslid }, 'DBGM-00255 streamRows rejected path outside allowed roots');
       res.status(403).json({ apiErrorMessage: 'Forbidden path' });
       return;
     }
 
-    const allowedRoots = [jsldir(), archivedir()].map(r => normalize(resolveRoot(r)) + path.sep);
-    const isAllowed = allowedRoots.some(root => normalize(realFile).startsWith(root));
-    if (!isAllowed) {
-      logger.warn({ jslid, realFile }, 'DBGM-00255 streamRows rejected path outside allowed roots');
-      res.status(403).json({ apiErrorMessage: 'Forbidden path' });
-      return;
-    }
     res.setHeader('Content-Type', 'application/x-ndjson');
     res.setHeader('Cache-Control', 'no-cache');
-    const stream = fs.createReadStream(realFile, 'utf-8');
+    const stream = fs.createReadStream(null, { fd: handle.fd, encoding: 'utf-8', autoClose: false });
+
+    const closeHandle = () => handle.close().catch(() => {});
+    stream.on('close', closeHandle);
 
     req.on('close', () => {
       stream.destroy();
@@ -247,45 +153,46 @@ module.exports = {
 
   loadFieldValues_meta: true,
   async loadFieldValues({ jslid, field, search, formatterFunction }) {
-    const datastore = await this.ensureDatastore(jslid, formatterFunction);
     const res = new Set();
-    await datastore.enumRows(row => {
-      if (!filterName(search, row[field])) return true;
-      res.add(row[field]);
-      return res.size < 100;
-    });
+    await datastoreCache.use(jslid, formatterFunction, datastore =>
+      datastore.enumRows(row => {
+        if (!filterName(search, row[field])) return true;
+        res.add(row[field]);
+        return res.size < 100;
+      })
+    );
     // @ts-ignore
     return [...res].map(value => ({ value }));
   },
 
   async notifyChangedStats(stats) {
-    // console.log('SENDING STATS', JSON.stringify(stats));
-    const datastore = this.datastores[stats.jslid];
-    if (datastore) await datastore.notifyChanged();
+    await datastoreCache.use(stats.jslid, undefined, datastore => datastore.notifyChanged(), true);
     socket.emit(`jsldata-stats-${stats.jslid}`, stats);
-
-    // const readerInfo = this.openedReaders[stats.jslid];
-    // if (readerInfo && readerInfo.isReading) {
-    //   readerInfo.closeAfterReadAndSendStats = stats;
-    // } else {
-    //   await this.closeReader(stats.jslid);
-    //   socket.emit(`jsldata-stats-${stats.jslid}`, stats);
-    // }
   },
 
   saveText_meta: true,
   async saveText({ jslid, text }) {
-    await fs.promises.writeFile(getJslFileName(jslid), text);
+    // openJslFileForWrite rather than a plain writeFile: getJslFileName settles where the jslid
+    // points, the no-follow open settles what is actually written to
+    const handle = await openJslFileForWrite(jslid);
+    try {
+      await handle.writeFile(text);
+    } finally {
+      await handle.close();
+    }
     return true;
   },
 
   saveRows_meta: true,
   async saveRows({ jslid, rows }) {
-    const fileStream = fs.createWriteStream(getJslFileName(jslid));
-    for (const row of rows) {
-      await fileStream.write(JSON.stringify(row) + '\n');
+    const handle = await openJslFileForWrite(jslid);
+    try {
+      for (const row of rows) {
+        await handle.write(JSON.stringify(row) + '\n');
+      }
+    } finally {
+      await handle.close();
     }
-    await fileStream.close();
     return true;
   },
 
@@ -294,80 +201,82 @@ module.exports = {
     const timestamp = requirePluginFunction(timestampFunction);
     const aggregate = requirePluginFunction(aggregateFunction);
     const datastore = new JsonLinesDatastore(getJslFileName(jslid));
-    let mints = null;
-    let maxts = null;
-    // pass 1 - counts stats, time range
-    await datastore.enumRows(row => {
-      const ts = timestamp(row);
-      if (!mints || ts < mints) mints = ts;
-      if (!maxts || ts > maxts) maxts = ts;
-      return true;
-    });
-    const minTime = new Date(mints).getTime();
-    const maxTime = new Date(maxts).getTime();
-    const duration = maxTime - minTime;
-    const STEPS = 100;
-    let stepCount = duration > 100 * 1000 ? STEPS : Math.round((maxTime - minTime) / 1000);
-    if (stepCount < 2) {
-      stepCount = 2;
-    }
-    const stepDuration = duration / stepCount;
-    const labels = _.range(stepCount).map(i => new Date(minTime + stepDuration / 2 + stepDuration * i));
-
-    // const datasets = measures.map(m => ({
-    //   label: m.label,
-    //   data: Array(stepCount).fill(0),
-    // }));
-
-    const mproc = measures.map(m => ({
-      ...m,
-    }));
-
-    const data = Array(stepCount)
-      .fill(0)
-      .map(() => ({}));
-
-    // pass 2 - count measures
-    await datastore.enumRows(row => {
-      const ts = timestamp(row);
-      let part = Math.round((new Date(ts).getTime() - minTime) / stepDuration);
-      if (part < 0) part = 0;
-      if (part >= stepCount) part - stepCount - 1;
-      if (data[part]) {
-        data[part] = aggregate(data[part], row, stepDuration);
+    try {
+      let mints = null;
+      let maxts = null;
+      // pass 1 - counts stats, time range
+      await datastore.enumRows(row => {
+        const ts = timestamp(row);
+        if (!mints || ts < mints) mints = ts;
+        if (!maxts || ts > maxts) maxts = ts;
+        return true;
+      });
+      const minTime = new Date(mints).getTime();
+      const maxTime = new Date(maxts).getTime();
+      const duration = maxTime - minTime;
+      const STEPS = 100;
+      let stepCount = duration > 100 * 1000 ? STEPS : Math.round((maxTime - minTime) / 1000);
+      if (stepCount < 2) {
+        stepCount = 2;
       }
-      return true;
-    });
+      const stepDuration = duration / stepCount;
+      const labels = _.range(stepCount).map(i => new Date(minTime + stepDuration / 2 + stepDuration * i));
 
-    datastore._closeReader();
+      // const datasets = measures.map(m => ({
+      //   label: m.label,
+      //   data: Array(stepCount).fill(0),
+      // }));
 
-    // const measureByField = _.fromPairs(measures.map((m, i) => [m.field, i]));
+      const mproc = measures.map(m => ({
+        ...m,
+      }));
 
-    // for (let mindex = 0; mindex < measures.length; mindex++) {
-    //   for (let stepIndex = 0; stepIndex < stepCount; stepIndex++) {
-    //     const measure = measures[mindex];
-    //     if (measure.perSecond) {
-    //       datasets[mindex].data[stepIndex] /= stepDuration / 1000;
-    //     }
-    //     if (measure.perField) {
-    //       datasets[mindex].data[stepIndex] /= datasets[measureByField[measure.perField]].data[stepIndex];
-    //     }
-    //   }
-    // }
+      const data = Array(stepCount)
+        .fill(0)
+        .map(() => ({}));
 
-    // for (let i = 0; i < measures.length; i++) {
-    //   if (measures[i].hidden) {
-    //     datasets[i] = null;
-    //   }
-    // }
+      // pass 2 - count measures
+      await datastore.enumRows(row => {
+        const ts = timestamp(row);
+        let part = Math.round((new Date(ts).getTime() - minTime) / stepDuration);
+        if (part < 0) part = 0;
+        if (part >= stepCount) part - stepCount - 1;
+        if (data[part]) {
+          data[part] = aggregate(data[part], row, stepDuration);
+        }
+        return true;
+      });
 
-    return {
-      labels,
-      datasets: mproc.map(m => ({
-        label: m.label,
-        data: data.map(d => d[m.field] || 0),
-      })),
-    };
+      // const measureByField = _.fromPairs(measures.map((m, i) => [m.field, i]));
+
+      // for (let mindex = 0; mindex < measures.length; mindex++) {
+      //   for (let stepIndex = 0; stepIndex < stepCount; stepIndex++) {
+      //     const measure = measures[mindex];
+      //     if (measure.perSecond) {
+      //       datasets[mindex].data[stepIndex] /= stepDuration / 1000;
+      //     }
+      //     if (measure.perField) {
+      //       datasets[mindex].data[stepIndex] /= datasets[measureByField[measure.perField]].data[stepIndex];
+      //     }
+      //   }
+      // }
+
+      // for (let i = 0; i < measures.length; i++) {
+      //   if (measures[i].hidden) {
+      //     datasets[i] = null;
+      //   }
+      // }
+
+      return {
+        labels,
+        datasets: mproc.map(m => ({
+          label: m.label,
+          data: data.map(d => d[m.field] || 0),
+        })),
+      };
+    } finally {
+      await datastore.dispose();
+    }
   },
 
   downloadJslData_meta: true,
@@ -381,10 +290,14 @@ module.exports = {
   async buildChart({ jslid, definition }) {
     const datastore = new JsonLinesDatastore(getJslFileName(jslid));
     const processor = new ChartProcessor(definition ? [definition] : undefined);
-    await datastore.enumRows(row => {
-      processor.addRow(row);
-      return true;
-    });
+    try {
+      await datastore.enumRows(row => {
+        processor.addRow(row);
+        return true;
+      });
+    } finally {
+      await datastore.dispose();
+    }
     processor.finalize();
     return {
       charts: processor.charts,

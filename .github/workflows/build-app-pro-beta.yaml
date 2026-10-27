@@ -37,17 +37,17 @@ jobs:
       - uses: actions/checkout@v2
         with:
           fetch-depth: 1
-      - name: Use Node.js 22.x
+      - name: Use Node.js 24.x
         uses: actions/setup-node@v1
         with:
-          node-version: 22.x
+          node-version: 24.x
       - name: Checkout dbgate/dbgate-pro
         uses: actions/checkout@v2
         with:
           repository: dbgate/dbgate-pro
           token: ${{ secrets.GH_TOKEN }}
           path: dbgate-pro
-          ref: 3886ef1aebd777a2bd27683a85cddaedac62320a
+          ref: 6ad25bc35c421072ae23c088f00f4b45dd21c41b
       - name: Diflow install
         run: npm install -g diflow
       - name: Merge dbgate/dbgate-pro
@@ -95,6 +95,8 @@ jobs:
           yarn fillPackagedPlugins
       - name: Publish Windows
         if: matrix.os == 'windows-2022'
+        env:
+          ANALYTICS_API_KEY: ${{ secrets.ANALYTICS_API_KEY }}
         run: |
           cd ..
           cd dbgate-merged
@@ -109,6 +111,7 @@ jobs:
           yarn run build:app
         env:
           CSC_LINK: ${{ secrets.APPLECERT_CERTIFICATE }}
+          ANALYTICS_API_KEY: ${{ secrets.ANALYTICS_API_KEY }}
           CSC_KEY_PASSWORD: ${{ secrets.APPLECERT_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -123,6 +126,7 @@ jobs:
           yarn run build:app
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{secrets.SNAPCRAFT_LOGIN}}
+          ANALYTICS_API_KEY: ${{ secrets.ANALYTICS_API_KEY }}
       - name: Azure login (OIDC)
         uses: azure/login@v2
         if: matrix.os == 'windows-2022'

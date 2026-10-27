@@ -23,22 +23,6 @@ jobs:
       - uses: actions/checkout@v3
         with:
           fetch-depth: 1
-      # - name: Checkout dbgate/dbgate-pro
-      #   uses: actions/checkout@v2
-      #   with:
-      #     repository: dbgate/dbgate-pro
-      #     token: ${{ secrets.GH_TOKEN }}
-      #     path: dbgate-pro
-      #     ref: 3886ef1aebd777a2bd27683a85cddaedac62320a
-      # - name: Diflow install
-      #   run: npm install -g diflow
-      # - name: Merge dbgate/dbgate-pro
-      #   shell: bash
-      #   run: |
-      #     mkdir ../dbgate-pro
-      #     mv dbgate-pro/* ../dbgate-pro/
-      #     rm -rf dbgate-pro
-      #     diflow fsmerge -b . -d ../dbgate-pro -m ../dbgate-merged
       - name: yarn install
         run: |
           yarn install

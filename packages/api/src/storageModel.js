@@ -288,7 +288,7 @@ module.exports = {
         {
           "pureName": "auth_methods_config",
           "columnName": "value",
-          "dataType": "varchar(250)",
+          "dataType": "text",
           "notNull": false
         }
       ],
@@ -2476,6 +2476,12 @@ module.exports = {
           "columnName": "role_id",
           "dataType": "int",
           "notNull": true
+        },
+        {
+          "pureName": "user_roles",
+          "columnName": "auth_method_amoid",
+          "dataType": "varchar(250)",
+          "notNull": false
         }
       ],
       "foreignKeys": [

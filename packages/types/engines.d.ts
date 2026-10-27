@@ -253,6 +253,10 @@ export interface EngineDriver<TClient = any, TDataBase = any> extends FilterBeha
   supportsNodejsDumperForConnection?: (connection: any) => boolean;
   nodejsBackupTool?: string;
   nodejsRestoreTool?: string;
+  /** Extension of the backup file for the given backup options, without the dot. Defaults to `sql`. */
+  getBackupFileExtension?: (options: any) => string;
+  /** Supported restore file extensions, without dots. Defaults to `sql`. */
+  restoreFileExtensions?: string[];
   supportsServerSummary?: boolean;
   supportsDatabaseProfiler?: boolean;
   supportsIncrementalAnalysis?: boolean;
@@ -427,6 +431,7 @@ export interface EngineDriver<TClient = any, TDataBase = any> extends FilterBeha
     runner: {
       signal: AbortSignal;
       info(message: string | { message: string; severity?: 'info' | 'error' | 'debug' | 'warning' }): void;
+      writeFile(name: string, data: string | Buffer): Promise<void>;
     }
   ): Promise<void>;
   restoreDatabaseCommand(
@@ -439,11 +444,14 @@ export interface EngineDriver<TClient = any, TDataBase = any> extends FilterBeha
     settings: {
       inputFile: string;
       database: string;
+      /** Server-derived authorization policy: restore only into the selected database. */
+      restrictToDatabase?: boolean;
       options?: { [key: string]: any };
     },
     runner: {
       signal: AbortSignal;
       info(message: string | { message: string; severity?: 'info' | 'error' | 'debug' | 'warning' }): void;
+      writeFile(name: string, data: string | Buffer): Promise<void>;
     }
   ): Promise<void>;
   transformNativeCommandMessage(

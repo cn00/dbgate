@@ -36,23 +36,10 @@ jobs:
 
             type=match,pattern=\d+.\d+.\d+,enable=${{ !contains(github.ref_name, '-docker.') && !contains(github.ref_name, '-beta.') }}
             type=raw,value=latest,enable=${{ !contains(github.ref_name, '-docker.') && !contains(github.ref_name, '-beta.') }}
-      # - name: Docker alpine meta
-      #   id: alpmeta
-      #   uses: docker/metadata-action@v4
-      #   with:
-      #     images: |
-      #       dbgate/dbgate
-      #     flavor: |
-      #       latest=false
-      #     tags: |
-      #       type=raw,value=beta-alpine,enable=${{ contains(github.ref_name, '-docker.') || contains(github.ref_name, '-beta.') }}
-
-      #       type=match,pattern=\d+.\d+.\d+,suffix=-alpine,enable=${{ !contains(github.ref_name, '-docker.') && !contains(github.ref_name, '-beta.') }}
-      #       type=raw,value=alpine,enable=${{ !contains(github.ref_name, '-docker.') && !contains(github.ref_name, '-beta.') }}
-      - name: Use Node.js 22.x
+      - name: Use Node.js 24.x
         uses: actions/setup-node@v1
         with:
-          node-version: 22.x
+          node-version: 24.x
       - name: adjustPackageJson
         run: |
 
@@ -87,11 +74,3 @@ jobs:
           context: ./docker
           tags: ${{ steps.meta.outputs.tags }}
           platforms: linux/amd64,linux/arm64,linux/arm/v7
-      # - name: Build and push alpine
-      #   uses: docker/build-push-action@v3
-      #   with:
-      #     push: true
-      #     context: ./docker
-      #     file: ./docker/Dockerfile-alpine
-      #     tags: ${{ steps.alpmeta.outputs.tags }}
-      #     platforms: linux/amd64,linux/arm64,linux/arm/v7

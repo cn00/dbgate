@@ -225,7 +225,9 @@ module.exports = {
   },
 
   test_meta: true,
-  test({ connection, requestDbList = false }) {
+  async test({ connection, requestDbList = false }) {
+    // required lazily, config requires this controller back
+    const settings = await require('./config').getSettings();
     const subprocess = fork(
       global['API_PACKAGE'] || process.argv[1],
       [
@@ -236,6 +238,10 @@ module.exports = {
         // ...process.argv.slice(3),
       ],
       {
+        env: {
+          ...process.env,
+          NODE_NO_WARNINGS: settings?.['behaviour.useDiagnosticTools'] === true ? '0' : '1',
+        },
         stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       }
     );
@@ -623,7 +629,10 @@ module.exports = {
   },
 
   dbloginApp_meta: true,
-  async dbloginApp({ conid, state }) {
+  async dbloginApp({ conid, state }, req) {
+    // the volatile connection holds the user's database token, so its id goes only to the browser
+    // tab that started the login (or only to the desktop app, which has no stream)
+    const strmid = socket.getStrmidFromRequest(req) ?? (req ? '__no_stream__' : undefined);
     const connection = await this.getCore({ conid });
     const driver = requireEngineDriver(connection);
     const resp = await driver.getRedirectAuthUrl(connection, {
@@ -632,7 +641,7 @@ module.exports = {
     });
     startTokenChecking(resp.sid, async token => {
       const volatile = await this.saveVolatile({ conid, accessToken: token });
-      socket.emit('got-volatile-token', { savedConId: conid, volatileConId: volatile._id });
+      socket.emit('got-volatile-token', { savedConId: conid, volatileConId: volatile._id }, strmid);
     });
     return resp;
   },
@@ -645,7 +654,8 @@ module.exports = {
       const accessToken = await driver.getAuthTokenFromCode(connection, { sid, code, redirectUri });
       const volatile = await this.saveVolatile({ conid, accessToken });
       // console.log('******************************** WE HAVE ACCESS TOKEN', accessToken);
-      socket.emit('got-volatile-token', { strmid, savedConId: conid, volatileConId: volatile._id });
+      // without the tab's stream id, nobody but the desktop app receives the volatile connection
+      socket.emit('got-volatile-token', { savedConId: conid, volatileConId: volatile._id }, strmid || '__no_stream__');
       return { success: true };
     } catch (err) {
       logger.error(extractErrorLogData(err), 'DBGM-00100 Error getting DB token');

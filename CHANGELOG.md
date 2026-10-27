@@ -9,6 +9,42 @@ Builds:
 - linux - application for linux
 - win - application for Windows
 
+## 7.3.2
+
+- ADDED: Built-in Redis backup and restore with Redis command and RESP output formats, key filtering, expiration handling, and multi-database support
+- ADDED: Built-in SQLite backup and restore with options for exporting data, schema, database settings, and rowids
+- ADDED: Built-in backup and restore for local libSQL database files and Cloudflare D1 databases (Premium)
+- CHANGED: Added standard permission checks and database restrictions to built-in backup and restore operations
+- FIXED: Community MCP tool calls crashing while resolving permissions
+- FIXED: Backup file names not using the database file name and the correct format-specific extension
+
+## 7.3.1
+
+- ADDED: Built-in MySQL and MariaDB backup and restore without requiring external database tools
+- ADDED: MySQL and MariaDB backup options and table selection, with a choice of built-in or external backup and restore tools (Premium)
+- ADDED: Usage analytics control through the USAGE_ANALYTICS environment variable
+- ADDED: Centralized usage analytics settings for team administrators (Team Premium)
+- ADDED: Custom role names in environment configuration using ROLE\_<key>\_NAME, supporting names containing dashes, dots, and other special characters (Team Premium)
+- CHANGED: Improved memory usage and cleanup of query results, file handles, and temporary sorting files
+- CHANGED: Replaced the fs-reverse and byline dependencies with built-in file reading utilities to eliminate their deprecation warnings
+- FIXED: Tab duplication failing when saved tab settings contain non-JSON values
+- FIXED: Addressed multiple security issues to improve application security
+
+## 7.3.0
+
+- ADDED: Cloudflare D1 support, including database discovery, SQL execution, and schema browsing (Premium)
+- ADDED: Google sign-in with optional access restrictions and role synchronization based on Google groups (Team Premium)
+- ADDED: Optional anonymous usage analytics with a consent prompt and a toggle in Settings
+- FIXED: Improved protection of database connection credentials #1495
+
+## 7.2.6
+
+- ADDED: Built-in SQL Server backup and restore without requiring external SQL Server tools (Community)
+- ADDED: Option to stop PostgreSQL and SQL Server database restore on the first error
+- ADDED: Optional diagnostic reports for backup and restore operations
+- ADDED: OAuth user role assignment (Team Premium)
+- FIXED: Invalid JSON-like strings are no longer automatically displayed as JSON in the cell viewer #1539
+
 ## 7.2.5
 
 - ADDED: Server Chat for AI-assisted querying across PostgreSQL, MySQL, MariaDB, and supported SQL Server editions (Premium)

@@ -29,7 +29,7 @@ const dialect = {
   anonymousPrimaryKey: false,
   dropIndexContainsTableSpec: true,
   quoteIdentifier(s) {
-    return `[${s}]`;
+    return `[${String(s).replace(/]/g, ']]')}]`;
   },
 
   createColumn: true,
@@ -189,7 +189,6 @@ const driver = {
   defaultIsolationLevel: 'READ COMMITTED',
   supportsNodejsBackup: true,
   supportsNodejsRestore: true,
-  supportsNodejsDumperForConnection: connection => connection?.authType != 'sspi',
   nodejsBackupTool: 'dbgate-mssql-dumper',
   nodejsRestoreTool: 'dbgate-mssql-dumper',
   // databaseUrlPlaceholder: 'e.g. server=localhost&authentication.type=default&authentication.type.user=myuser&authentication.type.password=pwd&options.database=mydb',

@@ -60,6 +60,7 @@
     fileExtension: 'sql',
 
     execute: true,
+    executeUsageAnalytics: false,
     toggleComment: true,
     findReplace: true,
     executeAdditionalCondition: () => getCurrentEditor()?.hasConnection() && hasPermission('dbops/query'),
@@ -68,6 +69,7 @@
   });
   registerCommand({
     id: 'query.executeCurrent',
+    usageAnalytics: false,
     category: __t('command.query', { defaultMessage: 'Query' }),
     name: __t('command.query.executeCurrent', { defaultMessage: 'Execute current' }),
     keyText: 'CtrlOrCommand+Shift+Enter',
@@ -136,6 +138,7 @@
 </script>
 
 <script lang="ts">
+  import { trackUsage } from '../utility/usageAnalytics';
   import { getContext, onDestroy, onMount, setContext, tick } from 'svelte';
   import sqlFormatter from 'sql-formatter';
   import { writable, get } from 'svelte/store';
@@ -172,7 +175,7 @@
   import QueryParametersModal from '../modals/QueryParametersModal.svelte';
   import ConfirmSqlModal from '../modals/ConfirmSqlModal.svelte';
   import HorizontalSplitter from '../elements/HorizontalSplitter.svelte';
-  import uuidv1 from 'uuid/v1';
+  import { v1 as uuidv1 } from 'uuid';
   import ToolStripButton from '../buttons/ToolStripButton.svelte';
   import { getIntSettingsValue, isAiDisabled } from '../settings/settingsTools';
   import RowsLimitModal from '../modals/RowsLimitModal.svelte';
@@ -394,7 +397,8 @@
     };
   }
 
-  async function executeCore(sql, startLine = 0) {
+  /** source says what was executed: all, selection, current, fragment or auto. */
+  async function executeCore(sql, startLine = 0, source = 'all') {
     if (busy) return;
 
     const parameters = extractQueryParameters(sql, getParameterSplitterOptions());
@@ -411,20 +415,21 @@
         onExecute: values => {
           localStorage.setItem(`tabdata_queryParams_${tabid}`, JSON.stringify(values));
           const newSql = replaceQueryParameters(sql, values, getParameterSplitterOptions());
-          executeCoreWithParams(newSql, startLine);
+          executeCoreWithParams(newSql, startLine, source);
         },
       });
     } else {
-      executeCoreWithParams(sql, startLine);
+      executeCoreWithParams(sql, startLine, source);
     }
   }
 
-  async function executeCoreWithParams(sql, startLine = 0) {
+  async function executeCoreWithParams(sql, startLine = 0, source = 'all') {
     if (!sql || !sql.trim()) {
       showSnackbarError('Skipped executing empty query');
       return;
     }
 
+    trackUsage({ feature: 'query', action: 'execute', tab: 'query', engine: driver?.engine, param: source });
     executeStartLine = startLine;
     executeNumber++;
     visibleResultTabs = true;
@@ -499,13 +504,13 @@
 
   export async function executeCurrent() {
     const cmd = domEditor.getCurrentCommandText();
-    await executeCore(cmd.text, cmd.line);
+    await executeCore(cmd.text, cmd.line, 'current');
   }
 
   export async function execute() {
     const selectedText = domEditor.getEditor().getSelectedText();
     const startLine = domEditor.getEditor().getSelectionRange().start.row;
-    await executeCore(selectedText || $editorValue, selectedText ? startLine : 0);
+    await executeCore(selectedText || $editorValue, selectedText ? startLine : 0, selectedText ? 'selection' : 'all');
   }
 
   export async function kill() {
@@ -650,7 +655,7 @@
     onInitialData: value => {
       const frontMatter = getSqlFrontMatter(value, yaml);
       if (frontMatter?.autoExecute && hasConnection() && !isBusy()) {
-        executeCore(value, 0);
+        executeCore(value, 0, 'auto');
       }
       if (frontMatter?.splitterInitialValue) {
         splitterInitialValue = frontMatter.splitterInitialValue;
@@ -789,7 +794,7 @@
                 }, 100);
               }}
               bind:this={domEditor}
-              onExecuteFragment={(sql, startLine) => executeCore(sql, startLine)}
+              onExecuteFragment={(sql, startLine) => executeCore(sql, startLine, 'fragment')}
               {errorMessages}
             />
           {:else}
