@@ -42,6 +42,9 @@ const dialect = {
   allowMultipleValuesInsert: true,
   renameSqlObject: true,
   filteredIndexes: true,
+  columnProperties: {
+    columnComment: true,
+  },
 
   dropReferencesWhenDropTable: true,
   requireStandaloneSelectForScopeIdentity: true,

@@ -69,6 +69,26 @@ class Dumper extends SqlDumper {
     super.columnDefinition(col, options);
   }
 
+  createTable(table) {
+    super.createTable(table);
+    (table.columns || []).forEach(col => this.changeColumnComment(null, col));
+  }
+
+  createColumn(column, constraints) {
+    super.createColumn(column, constraints);
+    this.changeColumnComment(null, column);
+  }
+
+  changeColumnComment(oldcol, newcol) {
+    if (oldcol?.columnComment === newcol?.columnComment) return;
+    if (!newcol?.columnComment) {
+      if (!oldcol?.columnComment) return;
+      this.putCmd('^comment ^on ^column %f.%i ^is ^null', newcol, newcol.columnName);
+      return;
+    }
+    this.putCmd('^comment ^on ^column %f.%i ^is %v', newcol, newcol.columnName, newcol.columnComment);
+  }
+
   changeColumn(oldcol, newcol, constraints) {
     if (oldcol.columnName != newcol.columnName) {
       this.putCmd('^alter ^table %f ^rename ^column %i ^to %i', oldcol, oldcol.columnName, newcol.columnName);
@@ -95,6 +115,7 @@ class Dumper extends SqlDumper {
       if (newcol.notNull) this.putCmd('^alter ^table %f ^alter ^column %i ^set ^not ^null', newcol, newcol.columnName);
       else this.putCmd('^alter ^table %f ^alter ^column %i ^drop ^not ^null', newcol, newcol.columnName);
     }
+    this.changeColumnComment(oldcol, newcol);
   }
 
   putValue(value) {

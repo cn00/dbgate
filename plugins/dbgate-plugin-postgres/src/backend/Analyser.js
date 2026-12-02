@@ -21,6 +21,7 @@ function getColumnInfo(
     default_value,
     postgres_table_id,
     postgres_column_id,
+    column_comment,
   },
   table = undefined,
   geometryColumns = undefined,
@@ -58,6 +59,7 @@ function getColumnInfo(
     autoIncrement,
     postgresTableId: postgres_table_id,
     postgresColumnId: postgres_column_id,
+    columnComment: column_comment || undefined,
   };
 }
 
