@@ -446,12 +446,6 @@
     <ToolStripExportButton {quickExportHandlerRef} />
     <ToolStripCommandButton command="dataGrid.fetchAll" hideDisabled data-testid="TableDataTab_fetchAll" />
 
-    <ToolStripButton
-      icon={$collapsedLeftColumnStore ? 'icon columns-outline' : 'icon columns'}
-      on:click={() => collapsedLeftColumnStore.update(x => !x)}
-      >{_t('tableData.viewColumns', { defaultMessage: 'View columns' })}</ToolStripButton
-    >
-
     <ToolStripCommandButton
       command="dataGrid.toggleCellDataView"
       hideDisabled
