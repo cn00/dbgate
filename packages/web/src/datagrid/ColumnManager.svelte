@@ -147,6 +147,14 @@
   }
 
   let isColumnManagerFocused = false;
+
+  $: allColumnsHidden =
+    display?.columns?.length > 0 && display.columns.every(column => !display.isColumnChecked(column));
+
+  function toggleAllColumns() {
+    if (allColumnsHidden) display.showAllColumns();
+    else display.hideAllColumns();
+  }
 </script>
 
 {#if allowChangeChangeSetStructure}
@@ -208,8 +216,15 @@
   {#if allowChangeChangeSetStructure && !isDynamicStructure}
     <InlineButton on:click={handleAddColumn}>Add</InlineButton>
   {/if}
-  <InlineButton on:click={() => display.hideAllColumns()}><FontIcon icon="icon hide" /></InlineButton>
-  <InlineButton on:click={() => display.showAllColumns()}><FontIcon icon="icon show" /></InlineButton>
+  <InlineButton
+    title={allColumnsHidden
+      ? _t('column.showAll', { defaultMessage: 'Show all columns' })
+      : _t('column.hideAll', { defaultMessage: 'Hide all columns' })}
+    data-testid="ColumnManager_toggleAllColumns"
+    on:click={toggleAllColumns}
+  >
+    <FontIcon icon={allColumnsHidden ? 'icon show' : 'icon hide'} />
+  </InlineButton>
 </SearchBoxWrapper>
 <ManagerInnerContainer width={managerSize}>
   <input
