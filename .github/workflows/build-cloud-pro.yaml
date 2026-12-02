@@ -30,7 +30,7 @@ jobs:
         run: |
           sudo apt-get install jq -y
       - name: Setup `packer`
-        uses: hashicorp/setup-packer@main
+        uses: hashicorp/setup-packer@ce93c3c08a6c2ff2275bf4b54ff0d9a75f6c9789
         with:
           version: latest
       - name: Checkout dbgate/dbgate-pro
@@ -39,9 +39,9 @@ jobs:
           repository: dbgate/dbgate-pro
           token: ${{ secrets.GH_TOKEN }}
           path: dbgate-pro
-          ref: 6ad25bc35c421072ae23c088f00f4b45dd21c41b
+          ref: 22f1be8e60d94c35cb9a46312f75b649bcf1d419
       - name: Diflow install
-        run: npm install -g diflow
+        run: npm install -g diflow@1.0.6
       - name: Merge dbgate/dbgate-pro
         shell: bash
         run: |
@@ -81,13 +81,17 @@ jobs:
           name: ${{ matrix.os }}
           path: artifacts
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: artifacts/**
           prerelease: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate packer provisioning scripts
+        run: |
+          cd ../dbgate-merged/packer
+          node build-with-user.js
       - name: Run `packer init` for AWS
         run: |
           cd ../dbgate-merged/packer

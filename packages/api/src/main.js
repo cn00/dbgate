@@ -27,6 +27,8 @@ const auth = require('./controllers/auth');
 const uploads = require('./controllers/uploads');
 const plugins = require('./controllers/plugins');
 const files = require('./controllers/files');
+const { hasPermission, loadPermissionsFromRequest } = require('./utility/hasPermission');
+const { checkSecureFilePathsWithoutDirectory } = require('./utility/security');
 const scheduler = require('./controllers/scheduler');
 const queryHistory = require('./controllers/queryHistory');
 const cloud = require('./controllers/cloud');
@@ -56,10 +58,19 @@ const logger = getLogger('main');
 function registerExpressStatic(app, publicDir) {
   app.get([getExpressPath('/'), getExpressPath('/*file.html')], async (req, res, next) => {
     try {
-      const relPath = req.path === getExpressPath('/') ? '/index.html' : req.path;
+      // '' or eg. '/dbgate'
+      const webRoot = getExpressPath('/').replace(/\/$/, '');
+      const relPath = req.path === getExpressPath('/') ? '/index.html' : req.path.substring(webRoot.length);
       const filePath = path.join(publicDir, relPath);
+      if (!filePath.startsWith(path.join(publicDir, '/'))) return next();
 
       let html = await fs.readFile(filePath, 'utf8');
+
+      // the frontend prefixes browser storage keys with WEB_ROOT, so that more instances can share one origin
+      html = html.replace(
+        /<!--WEB_ROOT_SCRIPT-->/g,
+        webRoot ? `<script>window.dbgate_webRoot = ${JSON.stringify(webRoot).replace(/</g, '\\u003c')};</script>` : ''
+      );
 
       if (process.env.DBGATE_GTM_ID) {
         html = html.replace(
@@ -227,6 +238,31 @@ async function start() {
   // }
 
   app.use(getExpressPath('/runners/data'), express.static(rundir()));
+  // saved files (e.g. a backup download); the same read permission as files/load
+  app.use(getExpressPath('/files/data'), async (req, res, next) => {
+    try {
+      // only <folder>/<file> - express.static normalizes the path, so with '..', '.' or '\' in it
+      // a different file than the checked one would be served
+      const parts = decodeURIComponent(req.path).split('/').filter(Boolean);
+      const [folder, file] = parts;
+      const isSafePart = x => x != '.' && checkSecureFilePathsWithoutDirectory(x);
+      if (parts.length != 2 || !isSafePart(folder) || !isSafePart(file)) {
+        res.status(403).end();
+        return;
+      }
+      const loadedPermissions = await loadPermissionsFromRequest(req);
+      if (
+        !hasPermission(`files/${folder}/read`, loadedPermissions) ||
+        (await files.isDiskFileDenied(folder, file, req, loadedPermissions))
+      ) {
+        res.status(403).end();
+        return;
+      }
+      next();
+    } catch (err) {
+      res.status(400).end();
+    }
+  });
   app.use(getExpressPath('/files/data'), express.static(filesdir()));
 
   if (platformInfo.isDocker) {

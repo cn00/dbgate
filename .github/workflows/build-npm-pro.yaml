@@ -35,9 +35,9 @@ jobs:
           repository: dbgate/dbgate-pro
           token: ${{ secrets.GH_TOKEN }}
           path: dbgate-pro
-          ref: 6ad25bc35c421072ae23c088f00f4b45dd21c41b
+          ref: 22f1be8e60d94c35cb9a46312f75b649bcf1d419
       - name: Diflow install
-        run: npm install -g diflow
+        run: npm install -g diflow@1.0.6
       - name: Merge dbgate/dbgate-pro
         shell: bash
         run: |
