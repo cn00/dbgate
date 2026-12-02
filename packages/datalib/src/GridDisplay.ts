@@ -42,6 +42,7 @@ export interface DisplayColumn {
   isChecked?: boolean;
   hintColumnNames?: string[];
   dataType?: string;
+  columnComment?: string;
   filterBehaviour?: FilterBehaviour;
   isStructured?: boolean;
   sourceColumnName?: string;

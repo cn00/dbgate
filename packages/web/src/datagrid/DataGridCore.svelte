@@ -2532,6 +2532,7 @@
                       selectColumnHeaderCell(col.uniqueName);
                     }}
                     dataType={col.dataType}
+                    placeholder={col.columnComment || 'Filter'}
                     filterDisabled={display.isFilterDisabled(col.uniqueName)}
                   />
                 </td>
