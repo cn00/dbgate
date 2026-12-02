@@ -115,7 +115,10 @@ export class TableGridDisplay extends GridDisplay {
 
   addJoinsFromExpandedColumns(select: Select, columns: DisplayColumn[], parentAlias: string, columnSources) {
     for (const column of columns) {
-      if (this.isExpandedColumn(column.uniqueName)) {
+      const hasSelectedSubcolumns = (this.config.addedColumns || []).some(uniqueName =>
+        uniqueName.startsWith(`${column.uniqueName}.`)
+      );
+      if (this.isExpandedColumn(column.uniqueName) || hasSelectedSubcolumns) {
         const table = this.getFkTarget(column);
         if (table) {
           const childAlias = shortenIdentifier(`${column.uniqueName}_ref`, this.driver?.dialect?.maxIdentifierLength);
@@ -265,7 +268,37 @@ export class TableGridDisplay extends GridDisplay {
   getColumns(columnFilter) {
     return this.enrichExpandedColumns(this.columns.filter(col => filterName(columnFilter, col.columnName)));
   }
+  getCheckedSubcolumnsForGrid() {
+    const result: DisplayColumn[] = [];
 
+    const collect = (column: DisplayColumn) => {
+      if (!this.config.addedColumns?.some(uniqueName => uniqueName.startsWith(`${column.uniqueName}.`))) {
+        return;
+      }
+
+      const table = this.getFkTarget(column);
+      if (!table) return;
+
+      for (const subcolumn of this.getDisplayColumns(table, column.uniquePath)) {
+        if (this.isColumnChecked(subcolumn)) result.push(subcolumn);
+        collect(subcolumn);
+      }
+    };
+
+    for (const column of this.columns) collect(column);
+
+    return _.uniqBy(result, col => col.uniqueName);
+  }
+
+  get allColumns() {
+    return _.uniqBy([...this.getColumns(null), ...this.getCheckedSubcolumnsForGrid()], col => col.uniqueName).filter(
+      col => col.isChecked || col.uniquePath.length == 1
+    );
+  }
+
+  getGridColumns() {
+    return this.allColumns.filter(col => col.isChecked);
+  }
   getDisplayColumn(table: TableInfo, col: ColumnInfo, parentPath: string[]) {
     const uniquePath = [...parentPath, col.columnName];
     const uniqueName = uniquePath.join('.');
