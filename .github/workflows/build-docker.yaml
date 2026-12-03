@@ -7,8 +7,6 @@ name: Docker image Community
     tags:
       - v[0-9]+.[0-9]+.[0-9]+
       - v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+
-    branches:
-      - master
 jobs:
   build:
     permissions:
