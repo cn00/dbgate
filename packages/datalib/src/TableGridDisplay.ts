@@ -269,25 +269,24 @@ export class TableGridDisplay extends GridDisplay {
     return this.enrichExpandedColumns(this.columns.filter(col => filterName(columnFilter, col.columnName)));
   }
   getCheckedSubcolumnsForGrid() {
-    const result: DisplayColumn[] = [];
+    return _.compact(
+      (this.config.addedColumns || []).map(uniqueName => {
+        const path = uniqueName.split('.');
+        if (path.length < 2) return null;
 
-    const collect = (column: DisplayColumn) => {
-      if (!this.config.addedColumns?.some(uniqueName => uniqueName.startsWith(`${column.uniqueName}.`))) {
-        return;
-      }
+        let column = this.columns.find(item => item.columnName == path[0]);
+        if (!column) return null;
 
-      const table = this.getFkTarget(column);
-      if (!table) return;
+        for (const columnName of path.slice(1)) {
+          const table = this.getFkTarget(column);
+          if (!table) return null;
+          column = this.getDisplayColumns(table, column.uniquePath).find(item => item.columnName == columnName);
+          if (!column) return null;
+        }
 
-      for (const subcolumn of this.getDisplayColumns(table, column.uniquePath)) {
-        if (this.isColumnChecked(subcolumn)) result.push(subcolumn);
-        collect(subcolumn);
-      }
-    };
-
-    for (const column of this.columns) collect(column);
-
-    return _.uniqBy(result, col => col.uniqueName);
+        return { ...column, isChecked: true };
+      })
+    );
   }
 
   get allColumns() {
