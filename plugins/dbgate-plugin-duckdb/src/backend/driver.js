@@ -236,9 +236,25 @@ const driver = {
     };
   },
 
+  async listDatabases(dbhan) {
+    const { rows } = await this.query(dbhan, 'SELECT DISTINCT database_name AS name FROM duckdb_databases() WHERE database_name IS NOT NULL ORDER BY database_name');
+    return rows ?? null;
+  },
+
   async listSchemas(dbhan) {
-    const schemasResult = await this.query(dbhan, sql.schemas);
-    const schemas = schemasResult.rows?.map(mapSchemaRowToSchemaInfo);
+    let databaseName = dbhan.database;
+    if (databaseName?.includes('::')) {
+      [databaseName] = databaseName.split('::');
+    }
+
+    const escapedDatabaseName = databaseName?.replace(/'/g, "''");
+    const databaseCondition = escapedDatabaseName ? `= '${escapedDatabaseName}'` : 'is not null';
+    const schemasQuery = sql.schemas.replace(/=DATABASE_NAME_CONDITION/g, () => databaseCondition);
+    const schemasResult = await this.query(dbhan, schemasQuery);
+
+    const schemas = schemasResult.rows
+      ?.filter(row => !databaseName || row.database_name == databaseName)
+      .map(mapSchemaRowToSchemaInfo);
 
     return schemas ?? null;
   },

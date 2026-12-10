@@ -22,7 +22,21 @@ class Analyser extends DatabaseAnalyser {
 
   createQuery(resFileName, typeFields) {
     if (!sql[resFileName]) throw new Error(`Missing analyse file ${resFileName}`);
-    return super.createQuery(sql[resFileName], typeFields);
+
+    let query = super.createQuery(sql[resFileName], typeFields);
+    const dbname = this.dbhan.database;
+    let databaseName = dbname;
+
+    if (dbname?.includes('::')) {
+      [databaseName] = dbname.split('::');
+    }
+
+    const escapedDatabaseName = databaseName?.replace(/'/g, "''");
+    const databaseCondition = escapedDatabaseName
+      ? `= '${escapedDatabaseName}'`
+      : 'is not null';
+
+    return query?.replace(/=DATABASE_NAME_CONDITION/g, () => databaseCondition);
   }
 
   async _runAnalysis() {

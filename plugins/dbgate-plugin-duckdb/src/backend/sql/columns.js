@@ -1,1 +1,1 @@
-module.exports = `SELECT * from duckdb_columns() WHERE internal = false and (schema_name || '.' || table_name) =OBJECT_ID_CONDITION`;
+module.exports = `SELECT * from duckdb_columns() WHERE internal = false and database_name =DATABASE_NAME_CONDITION and (schema_name || '.' || table_name) =OBJECT_ID_CONDITION and schema_name =SCHEMA_NAME_CONDITION`;

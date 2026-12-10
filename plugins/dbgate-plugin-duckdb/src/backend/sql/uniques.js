@@ -1,1 +1,1 @@
-module.exports = `SELECT * FROM duckdb_constraints() WHERE constraint_type = 'UNIQUE'`;
+module.exports = `SELECT * FROM duckdb_constraints() WHERE constraint_type = 'UNIQUE' and database_name =DATABASE_NAME_CONDITION and schema_name =SCHEMA_NAME_CONDITION`;

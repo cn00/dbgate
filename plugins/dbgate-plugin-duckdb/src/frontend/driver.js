@@ -11,8 +11,8 @@ const duckDbIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500
 function getDatabaseFileLabel(databaseFile) {
   if (!databaseFile) return databaseFile;
   const m = databaseFile.match(/[\/]([^\/]+)$/);
-  if (m) return m[1];
-  return databaseFile;
+  const fileName = m ? m[1] : databaseFile;
+  return fileName.replace(/\.(duckdb|db)$/i, '');
 }
 
 /** @type {import('dbgate-types').SqlDialect} */
@@ -72,7 +72,8 @@ const driver = {
   showConnectionField: (field) => ['databaseFile'].includes(field),
   beforeConnectionSave: (connection) => ({
     ...connection,
-    singleDatabase: true,
+    singleDatabase: false,
+    useSeparateSchemas: true,
     defaultDatabase: getDatabaseFileLabel(connection.databaseFile),
   }),
 };
