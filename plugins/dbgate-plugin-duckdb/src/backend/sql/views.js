@@ -1,1 +1,3 @@
-module.exports = `SELECT * FROM duckdb_views() WHERE internal = false and database_name =DATABASE_NAME_CONDITION and (schema_name || '.' || view_name) =OBJECT_ID_CONDITION and schema_name =SCHEMA_NAME_CONDITION`;
+const { schemaNameSql } = require('../../qualifiedSchema');
+
+module.exports = `SELECT * FROM duckdb_views() WHERE internal = false and ((${schemaNameSql}) || '.' || view_name) =OBJECT_ID_CONDITION`;
