@@ -7,6 +7,7 @@ const { getLogger, extractErrorLogData, createBulkInsertStreamBase } = require('
 const { getColumnsInfo, normalizeRow } = require('./helpers');
 const sql = require('./sql');
 const { mapSchemaRowToSchemaInfo } = require('./Analyser.helpers');
+const { qualifiedSchemaName } = require('../qualifiedSchema');
 const { zipObject } = require('lodash');
 
 const logger = getLogger('duckdbDriver');
@@ -237,8 +238,13 @@ const driver = {
   },
 
   async listSchemas(dbhan) {
+    const { rows } = await this.query(dbhan, 'SELECT current_database() AS database_name');
+    const currentDatabase = rows[0].database_name;
     const schemasResult = await this.query(dbhan, sql.schemas);
-    const schemas = schemasResult.rows?.map(mapSchemaRowToSchemaInfo);
+    const schemas = schemasResult.rows?.map(row => mapSchemaRowToSchemaInfo({
+      ...row,
+      schema_name: qualifiedSchemaName(row.database_name, row.schema_name, currentDatabase),
+    }));
 
     return schemas ?? null;
   },

@@ -1,7 +1,16 @@
 const { SqlDumper, arrayToHexString } = require('dbgate-tools');
+const { isQualifiedSchemaName } = require('../qualifiedSchema');
 
 class Dumper extends SqlDumper {
   autoIncrement() {}
+
+  putFormattedValue(format, value) {
+    if (format === 'f' && isQualifiedSchemaName(value?.schemaName)) {
+      this.putRaw(`${value.schemaName}.${this.dialect.quoteIdentifier(value.pureName)}`);
+      return;
+    }
+    super.putFormattedValue(format, value);
+  }
 
   renameSqlObject(obj, newname) {
     this.putCmd('^alter %k %f ^rename ^to %i', this.getSqlObjectSqlName(obj.objectTypeField), obj, newname);

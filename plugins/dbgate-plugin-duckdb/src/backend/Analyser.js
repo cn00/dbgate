@@ -1,5 +1,6 @@
 const { DatabaseAnalyser } = require('dbgate-tools');
 const sql = require('./sql');
+const { qualifiedSchemaName } = require('../qualifiedSchema');
 const {
   mapRawTableToTableInfo,
   mapRawColumnToColumnInfo,
@@ -26,8 +27,14 @@ class Analyser extends DatabaseAnalyser {
   }
 
   async _runAnalysis() {
+    const { rows } = await this.driver.query(this.dbhan, 'SELECT current_database() AS database_name');
+    const currentDatabase = rows[0].database_name;
+    const qualifyRows = result => result.rows?.map(row => ({
+      ...row,
+      schema_name: qualifiedSchemaName(row.database_name, row.schema_name, currentDatabase),
+    })) || [];
     const tablesResult = await this.analyserQuery('tables', ['tables']);
-    const columnsResult = await this.analyserQuery('columns', ['tables']);
+    const columnsResult = await this.analyserQuery('columns', ['tables', 'views']);
     const foreignKeysResult = await this.analyserQuery('foreignKeys', ['tables']);
     const primaryKeysResult = await this.analyserQuery('primaryKeys', ['tables']);
     const uniquesResults = await this.analyserQuery('uniques', ['tables']);
@@ -37,27 +44,27 @@ class Analyser extends DatabaseAnalyser {
     /**
      * @type {import('dbgate-types').ForeignKeyInfo[]}
      */
-    const foreignKeys = foreignKeysResult.rows?.map(mapDuckDbFkConstraintToForeignKeyInfo).filter(Boolean);
+    const foreignKeys = qualifyRows(foreignKeysResult).map(mapDuckDbFkConstraintToForeignKeyInfo).filter(Boolean);
 
     /**
      * @type {import('dbgate-types').PrimaryKeyInfo[]}
      */
-    const primaryKeys = primaryKeysResult.rows?.map(mapConstraintRowToPrimaryKeyInfo).filter(Boolean);
+    const primaryKeys = qualifyRows(primaryKeysResult).map(mapConstraintRowToPrimaryKeyInfo).filter(Boolean);
 
     /**
      * @type {import('dbgate-types').UniqueInfo[]}
      */
-    const uniques = uniquesResults.rows?.map(mapConstraintRowToUniqueInfo).filter(Boolean);
+    const uniques = qualifyRows(uniquesResults).map(mapConstraintRowToUniqueInfo).filter(Boolean);
 
     /**
      * @type {import('dbgate-types').IndexInfo[]}
      */
-    const indexes = indexesResult.rows?.map(mapIndexRowToIndexInfo).filter(Boolean);
+    const indexes = qualifyRows(indexesResult).map(mapIndexRowToIndexInfo).filter(Boolean);
 
-    const views = viewsResult.rows?.map(mapViewRowToViewInfo);
+    const views = qualifyRows(viewsResult).map(mapViewRowToViewInfo);
 
-    const columns = columnsResult.rows?.map(mapRawColumnToColumnInfo);
-    const tables = tablesResult.rows?.map(mapRawTableToTableInfo);
+    const columns = qualifyRows(columnsResult).map(mapRawColumnToColumnInfo);
+    const tables = qualifyRows(tablesResult).map(mapRawTableToTableInfo);
     const tablesExtended = tables.map((table) => ({
       ...table,
       columns: columns.filter((x) => x.pureName == table.pureName && x.schemaName == table.schemaName),
