@@ -19,6 +19,7 @@
     customizeStyle: true,
     allowDefineVirtualReferences: true,
     arrangeAlg: 'springy',
+    defaultFilterColumns: 'allKeys',
   }}
   referenceComponent={DiagramDesignerReference}
   showColumnFilter={false}

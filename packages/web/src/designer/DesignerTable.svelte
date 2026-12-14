@@ -56,12 +56,15 @@
 
   let movingPosition = null;
   let domWrapper;
+  let showAllColumns = false;
 
   const columnRefs = {};
 
   $: pureName = table?.pureName;
   $: alias = table?.alias;
-  $: columns = (table?.columns as any[]).filter(x => shouldShowColumn(table, x, designer?.style));
+  $: columns = (table?.columns as any[]).filter(
+    x => showAllColumns || shouldShowColumn(table, x, designer?.style)
+  );
   $: designerId = table?.designerId;
   $: objectTypeField = table?.objectTypeField;
   $: left = table?.left;
@@ -119,7 +122,7 @@
     if (!settings?.customizeStyle) {
       return true;
     }
-    switch (style?.filterColumns || 'all') {
+    switch (style?.filterColumns ?? settings?.defaultFilterColumns ?? 'all') {
       case 'primaryKey':
         return table?.primaryKey?.columns?.find(x => x.columnName == column?.columnName);
       case 'allKeys':
@@ -171,6 +174,13 @@
   function getTableColorStyle(table) {
     if (!table?.tableColor) return null;
     return `background: var(--theme-usercolor-background-${getNormalizedUserColorName(table?.tableColor)})`;
+  }
+
+  function handleTableHeaderClick() {
+    if (settings?.defaultFilterColumns) {
+      showAllColumns = !showAllColumns;
+    }
+    settings?.onClickTableHeader?.(designerId);
   }
 
   export function getDomTable() {
@@ -273,7 +283,7 @@
     use:moveDrag={settings?.canSelectColumns ? [handleMoveStart, handleMove, handleMoveEnd] : null}
     use:contextMenu={settings?.canSelectColumns ? createMenu : '__no_menu'}
     style={getTableColorStyle(table)}
-    on:click={settings?.onClickTableHeader ? () => settings?.onClickTableHeader(designerId) : null}
+    on:click={settings?.defaultFilterColumns || settings?.onClickTableHeader ? handleTableHeaderClick : null}
   >
     <div>
       {#if settings?.canCheckTables}
