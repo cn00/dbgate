@@ -11,6 +11,7 @@
   import ModalBase from './ModalBase.svelte';
   import { closeCurrentModal, showModal } from './modalTools';
   import SelectField from '../forms/SelectField.svelte';
+  import CheckboxField from '../forms/CheckboxField.svelte';
   import { arrayToHexString, hexStringToArray, parseCellValue, safeJsonParse, stringifyCellValue } from 'dbgate-tools';
   import ErrorMessageModal from './ErrorMessageModal.svelte';
   import { _t } from '../translations';
@@ -22,6 +23,7 @@
 
   let editor;
   let syntaxMode = 'text';
+  let wordWrap = false;
   let decodeMode = '';
   let decodedOriginalValue = null;
   let showDecode = false;
@@ -137,6 +139,15 @@
         />
       </div>
 
+      <div class="editor-tool-field">
+        <span>{_t('settings.editor.wordWrap', { defaultMessage: 'Word wrap' })}</span>
+        <CheckboxField
+          checked={wordWrap}
+          data-testid="EditCellDataModal_wordWrap"
+          on:change={e => (wordWrap = e.target.checked)}
+        />
+      </div>
+
       <div class="editor-tool-buttons">
         <FormStyledButton
           type="button"
@@ -162,6 +173,7 @@
           bind:this={editor}
           onKeyDown={handleKeyDown}
           mode={syntaxMode}
+          options={{ wrap: wordWrap }}
           readOnly={!!decodeMode}
         />
       {/key}
