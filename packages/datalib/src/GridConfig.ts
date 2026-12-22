@@ -1,5 +1,7 @@
 export interface GridConfigColumns {
   hiddenColumns: string[];
+  fixedColumnsLeft?: string[];
+  fixedColumnsRight?: string[];
   expandedColumns: string[];
   addedColumns: string[];
 }
@@ -42,6 +44,8 @@ export interface GridCache {
 export function createGridConfig(): GridConfig {
   return {
     hiddenColumns: [],
+    fixedColumnsLeft: [],
+    fixedColumnsRight: [],
     expandedColumns: [],
     addedColumns: [],
     filters: {},

@@ -54,6 +54,9 @@
     if (col.stickyLeft != null) {
       res += `position:sticky; left:${col.stickyLeft}px; z-index:2;`;
     }
+    if (col.stickyRight != null) {
+      res += `position:sticky; right:${col.stickyRight}px; z-index:2;`;
+    }
     return res;
   }
 

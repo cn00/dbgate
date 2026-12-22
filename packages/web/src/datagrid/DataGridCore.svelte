@@ -1350,7 +1350,14 @@
   $: headerColWidth = 40;
 
   $: gridScrollAreaHeight = containerHeight - 2 * rowHeight;
-  $: gridScrollAreaWidth = containerWidth - columnSizes.frozenSize - headerColWidth - 32;
+  $: fixedRightSize = _.sum(
+    (display?.config.fixedColumnsRight || [])
+      .map(uniqueName => {
+        const modelIndex = columns.findIndex(column => column.uniqueName == uniqueName);
+        return modelIndex >= 0 ? columnSizes.getSizeByModelIndex(modelIndex) : 0;
+      })
+  );
+  $: gridScrollAreaWidth = containerWidth - columnSizes.frozenSize - fixedRightSize - headerColWidth - 32;
 
   $: visibleRowCountUpperBound =
     rowHeight > 0 ? Math.ceil(gridScrollAreaHeight / Math.floor(Math.max(1, rowHeight))) : 0;
@@ -1362,20 +1369,37 @@
       columnSizes,
       firstVisibleColumnScrollIndex,
       gridScrollAreaWidth + (columnSizes.getSizeByScrollIndex(firstVisibleColumnScrollIndex) || 0),
-      columns
+      columns,
+      display
     ),
     columnSizes,
-    headerColWidth
+    headerColWidth,
+    display,
+    columns
   );
 
-  function addFrozenStickyPositions(cols, colSizes, hdrWidth) {
+  function addFrozenStickyPositions(cols, colSizes, hdrWidth, display, columns) {
     let frozenLeft = hdrWidth;
+    const fixedRightColumns = _.sortBy(
+      (display?.config.fixedColumnsRight || [])
+        .map(uniqueName => columns.findIndex(column => column.uniqueName == uniqueName))
+        .filter(index => index >= 0)
+    );
+    const fixedRightWidths = fixedRightColumns.map(modelIndex => colSizes.getSizeByModelIndex(modelIndex));
     for (const col of cols) {
       if ((col as any).colIndex < colSizes.frozenCount) {
         (col as any).stickyLeft = frozenLeft;
         frozenLeft += col.width;
       } else {
         (col as any).stickyLeft = null;
+      }
+      const rightPosition = fixedRightColumns.findIndex(modelIndex => columns[modelIndex]?.uniqueName == col.uniqueName);
+      if (rightPosition >= 0) {
+        let right = 0;
+        for (let i = fixedRightColumns.length - 1; i > rightPosition; i--) right += fixedRightWidths[i];
+        (col as any).stickyRight = right;
+      } else {
+        (col as any).stickyRight = null;
       }
     }
     return cols;
@@ -2291,8 +2315,30 @@
   const menu = getContextMenu();
 
   function buildMenu() {
+    const headerColumn =
+      currentCell?.[0] == 'header' && _.isNumber(currentCell?.[1])
+        ? columns[columnSizes.realToModel(currentCell[1])]
+        : null;
     return [
       menu,
+      headerColumn
+        ? {
+            text: _t('datagrid.fixToLeft', { defaultMessage: 'Fix to Left' }),
+            onClick: () => display.setFixedColumn(headerColumn.uniqueName, 'left'),
+          }
+        : null,
+      headerColumn
+        ? {
+            text: _t('datagrid.fixToRight', { defaultMessage: 'Fix to Right' }),
+            onClick: () => display.setFixedColumn(headerColumn.uniqueName, 'right'),
+          }
+        : null,
+      headerColumn
+        ? {
+            text: _t('datagrid.unfix', { defaultMessage: 'Unfix' }),
+            onClick: () => display.setFixedColumn(headerColumn.uniqueName, null),
+          }
+        : null,
       {
         text: _tval(copyRowsFormatDefs[$copyRowsFormat].label),
         onClick: () => copyToClipboardCore($copyRowsFormat),
@@ -2438,7 +2484,7 @@
                 class="header-cell"
                 data-row="header"
                 data-col={col.colIndex}
-                style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:5` : ''}`}
+                style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:5` : ''}${col.stickyRight != null ? `; position:sticky; right:${col.stickyRight}px; z-index:5` : ''}`}
               >
                 <ColumnHeaderControl
                   column={col}
@@ -2500,7 +2546,7 @@
                   class="filter-cell"
                   data-row="filter"
                   data-col={col.colIndex}
-                  style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:3` : ''}`}
+                  style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:3` : ''}${col.stickyRight != null ? `; position:sticky; right:${col.stickyRight}px; z-index:3` : ''}`}
                 >
                   <DataFilterControl
                     onGetReference={value => (domFilterControlsRef.get()[col.uniqueName] = value)}

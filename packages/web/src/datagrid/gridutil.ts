@@ -25,7 +25,10 @@ export function countColumnSizes(grider: Grider, columns, containerWidth, displa
   // columnSizes.setExtraordinaryIndexes(this.getHiddenColumnIndexes(), this.getFrozenColumnIndexes());
   // console.log('display.hiddenColumnIndexes', display.hiddenColumnIndexes)
 
-  columnSizes.setExtraordinaryIndexes(display.hiddenColumnIndexes, []);
+  const frozenLeftIndexes = (display.config.fixedColumnsLeft || [])
+    .map(uniqueName => _.findIndex(columns, column => column.uniqueName == uniqueName))
+    .filter(index => index >= 0);
+  columnSizes.setExtraordinaryIndexes(display.hiddenColumnIndexes, frozenLeftIndexes);
 
   for (let colIndex = 0; colIndex < columns.length; colIndex++) {
     //this.columnSizes.PutSizeOverride(col, this.columns[col].Name.length * 8);
@@ -95,7 +98,24 @@ export function countColumnSizes(grider: Grider, columns, containerWidth, displa
   return columnSizes;
 }
 
-export function countVisibleRealColumns(columnSizes, firstVisibleColumnScrollIndex, gridScrollAreaWidth, columns) {
+function rightFixedModelIndexes(display, columns): number[] {
+  if (!display) return [];
+  return _.sortBy(
+    _.uniq(
+      (display.config.fixedColumnsRight || [])
+        .map(uniqueName => _.findIndex(columns, column => column.uniqueName == uniqueName))
+        .filter(index => index >= 0)
+    )
+  );
+}
+
+export function countVisibleRealColumns(
+  columnSizes,
+  firstVisibleColumnScrollIndex,
+  gridScrollAreaWidth,
+  columns,
+  display?
+) {
   const visibleColumnCount = columnSizes.getVisibleScrollCount(firstVisibleColumnScrollIndex, gridScrollAreaWidth);
   // console.log('visibleColumnCount', visibleColumnCount);
   // console.log('gridScrollAreaWidth', gridScrollAreaWidth);
@@ -115,7 +135,15 @@ export function countVisibleRealColumns(columnSizes, firstVisibleColumnScrollInd
     colIndex < firstVisibleColumnScrollIndex + visibleColumnCount;
     colIndex++
   ) {
-    visibleRealColumnIndexes.push(colIndex + columnSizes.frozenCount);
+    const realIndex = colIndex + columnSizes.frozenCount;
+    const modelIndex = columnSizes.realToModel(realIndex);
+    if (!rightFixedModelIndexes(display, columns).includes(modelIndex)) {
+      visibleRealColumnIndexes.push(realIndex);
+    }
+  }
+  for (const modelIndex of rightFixedModelIndexes(display, columns)) {
+    const realIndex = columnSizes.modelToReal(modelIndex);
+    if (realIndex >= 0) visibleRealColumnIndexes.push(realIndex);
   }
   // console.log('countVisibleRealColumns:visibleRealColumnIndexes', visibleRealColumnIndexes);
 

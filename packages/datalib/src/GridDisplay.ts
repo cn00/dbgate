@@ -124,6 +124,18 @@ export abstract class GridDisplay {
     }
   }
 
+  setFixedColumn(uniqueName: string, side: 'left' | 'right' | null) {
+    this.setConfig(cfg => ({
+      ...cfg,
+      fixedColumnsLeft: side == 'left'
+        ? _.uniq([...(cfg.fixedColumnsLeft || []).filter(x => x != uniqueName), uniqueName])
+        : (cfg.fixedColumnsLeft || []).filter(x => x != uniqueName),
+      fixedColumnsRight: side == 'right'
+        ? _.uniq([...(cfg.fixedColumnsRight || []).filter(x => x != uniqueName), uniqueName])
+        : (cfg.fixedColumnsRight || []).filter(x => x != uniqueName),
+    }));
+  }
+
   addDynamicColumn(name: string) {
     this.includeInColumnSet([
       { field: 'addedColumns', uniqueName: name, isIncluded: true },
