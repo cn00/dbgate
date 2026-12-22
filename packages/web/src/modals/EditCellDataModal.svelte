@@ -12,6 +12,7 @@
   import { closeCurrentModal, showModal } from './modalTools';
   import SelectField from '../forms/SelectField.svelte';
   import CheckboxField from '../forms/CheckboxField.svelte';
+  import FontIcon from '../icons/FontIcon.svelte';
   import { arrayToHexString, hexStringToArray, parseCellValue, safeJsonParse, stringifyCellValue } from 'dbgate-tools';
   import ErrorMessageModal from './ErrorMessageModal.svelte';
   import { _t } from '../translations';
@@ -27,6 +28,7 @@
   let decodeMode = '';
   let decodedOriginalValue = null;
   let showDecode = false;
+  let maximized = false;
 
   let textValue = stringifyCellValue(value, 'multilineEditorIntent', dataEditorTypesBehaviour).value;
   const originalHexValue = textValue;
@@ -92,10 +94,24 @@
 </script>
 
 <FormProvider>
-  <ModalBase {...$$restProps}>
-    <div slot="header">{_t('dataGrid.editCellValue', { defaultMessage: 'Edit cell value' })}</div>
+  <ModalBase {...$$restProps} fullScreen={maximized}>
+    <div slot="header" class="header-content">
+      <span>{_t('dataGrid.editCellValue', { defaultMessage: 'Edit cell value' })}</span>
+      <button
+        type="button"
+        class="maximize-button"
+        title={maximized
+          ? _t('common.restore', { defaultMessage: 'Restore' })
+          : _t('common.maximize', { defaultMessage: 'Maximize' })}
+        data-testid="EditCellDataModal_toggleMaximize"
+        on:click={() => (maximized = !maximized)}
+      >
+        <FontIcon icon={maximized ? 'icon window-restore' : 'icon window-maximize'} />
+      </button>
+    </div>
 
-    <div class="editor-tools">
+    <div class="edit-cell-content" class:maximized>
+      <div class="editor-tools">
       {#if showDecode}
         <div class="editor-tool-field">
           <span>{_t('dataGrid.decode', { defaultMessage: 'Decode:' })}</span>
@@ -164,9 +180,9 @@
           on:click={handleMinifyJson}
         />
       </div>
-    </div>
+      </div>
 
-    <div class="editor">
+      <div class="editor" class:maximized>
       {#key !!decodeMode}
         <AceEditor
           bind:value={textValue}
@@ -177,6 +193,7 @@
           readOnly={!!decodeMode}
         />
       {/key}
+      </div>
     </div>
 
     <div slot="footer" class="footer">
@@ -193,10 +210,50 @@
 </FormProvider>
 
 <style>
+  .edit-cell-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .edit-cell-content.maximized {
+    height: 100%;
+    width: 100%;
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .maximize-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--dim-radius-md);
+    background: transparent;
+    color: var(--theme-generic-font-grayed);
+    cursor: pointer;
+  }
+
+  .maximize-button:hover {
+    background: var(--theme-modal-close-hover-background);
+    color: var(--theme-generic-font);
+  }
+
   .editor {
     position: relative;
     height: 30vh;
     width: 40vw;
+  }
+
+  .editor.maximized {
+    height: calc(100vh - 60px - 100px - 32px);
+    width: calc(100vw - 32px);
   }
 
   .editor-tools {
