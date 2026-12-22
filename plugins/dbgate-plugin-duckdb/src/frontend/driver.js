@@ -11,8 +11,8 @@ const duckDbIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500
 function getDatabaseFileLabel(databaseFile) {
   if (!databaseFile) return databaseFile;
   const m = databaseFile.match(/[\/]([^\/]+)$/);
-  const fileName = m ? m[1] : databaseFile;
-  return fileName.replace(/\.(duckdb|db)$/i, '');
+  if (m) return m[1];
+  return databaseFile;
 }
 
 /** @type {import('dbgate-types').SqlDialect} */
@@ -69,11 +69,17 @@ const driver = {
       ? noSplitSplitterOptions
       : sqliteSplitterOptions,
   showConnectionTab: (field) => false,
-  showConnectionField: (field) => ['databaseFile'].includes(field),
+  showConnectionField: (field, values) => {
+    const allowedFields = [
+      'databaseFile',
+      'isReadOnly',
+      'allowedDatabases',
+    ];
+    return allowedFields.includes(field);
+  },
   beforeConnectionSave: (connection) => ({
     ...connection,
-    singleDatabase: false,
-    useSeparateSchemas: true,
+    // singleDatabase: true,
     defaultDatabase: getDatabaseFileLabel(connection.databaseFile),
   }),
 };

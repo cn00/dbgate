@@ -44,7 +44,9 @@ const driver = {
   ...driverBase,
   analyserClass: Analyser,
   async connect({ databaseFile, isReadOnly }) {
-    const instance = await getDuckDb().DuckDBInstance.create(databaseFile);
+    const instance = await getDuckDb().DuckDBInstance.create(databaseFile, {
+      readOnly: isReadOnly,
+    });
     const connection = await instance.connect();
 
     return {
