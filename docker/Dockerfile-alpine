@@ -1,3 +1,11 @@
+FROM node:24-alpine AS dependencies
+
+RUN apk add --no-cache python3 make g++
+
+WORKDIR /home/dbgate-docker
+COPY package.json ./
+RUN yarn install
+
 FROM node:24-alpine
 
 LABEL org.opencontainers.image.source="https://github.com/dbgate/dbgate"
@@ -9,6 +17,9 @@ RUN apk --no-cache upgrade \
     iputils
 
 COPY . .
+COPY --from=dependencies /home/dbgate-docker/node_modules ./node_modules
+
+RUN node -e "const p = require('./package.json'); if (p.dependencies?.['@duckdb/node-api'] || p.optionalDependencies?.['@duckdb/node-api']) require('@duckdb/node-api')"
 
 RUN ["chmod", "+x", "/home/dbgate-docker/entrypoint.sh"]
 
