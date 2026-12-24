@@ -10,7 +10,7 @@ const duckDbIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500
  */
 function getDatabaseFileLabel(databaseFile) {
   if (!databaseFile) return databaseFile;
-  const m = databaseFile.match(/[\/]([^\/]+)$/);
+  const m = databaseFile.match(/[\\/]([^\\/]+)$/);
   if (m) return m[1];
   return databaseFile;
 }
@@ -58,6 +58,7 @@ const driver = {
   engine: 'duckdb@dbgate-plugin-duckdb',
   title: 'DuckDB',
   readOnlySessions: false,
+  hasDuckdbOptions: true,
   supportsTransactions: true,
   singleConnectionOnly: true,
   icon: duckDbIcon,
@@ -70,16 +71,15 @@ const driver = {
       : sqliteSplitterOptions,
   showConnectionTab: (field) => false,
   showConnectionField: (field, values) => {
-    const allowedFields = [
-      'databaseFile',
-      'isReadOnly',
-      'allowedDatabases',
-    ];
+    const allowedFields = ['databaseFile'];
     return allowedFields.includes(field);
   },
   beforeConnectionSave: (connection) => ({
     ...connection,
-    // singleDatabase: true,
+    isReadOnly: connection.duckdbOptions?.access_mode
+      ? connection.duckdbOptions.access_mode === 'READ_ONLY'
+      : connection.isReadOnly,
+    singleDatabase: true,
     defaultDatabase: getDatabaseFileLabel(connection.databaseFile),
   }),
 };

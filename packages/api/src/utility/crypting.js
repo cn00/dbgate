@@ -110,6 +110,16 @@ const passwordModeControlledFieldsToEncrypt = [
 ];
 const fieldsToAlwaysEncrypt = ['cloudflareApiToken', 'authToken', 'apiKeyValue'];
 const fieldsToEncrypt = [...passwordModeControlledFieldsToEncrypt, ...fieldsToAlwaysEncrypt];
+const duckdbSecretOptions = [
+  'azure_proxy_password',
+  'http_proxy_password',
+  'password',
+  'pg_oauth_token',
+  's3_access_key_id',
+  's3_secret_access_key',
+  's3_session_token',
+];
+const duckdbSecretOptionSet = new Set(duckdbSecretOptions);
 const additionalFieldsToMask = [
   'accessToken',
   'authToken',
@@ -148,17 +158,54 @@ function encryptConnection(connection, encryptor = null) {
   for (const field of fieldsToAlwaysEncrypt) {
     connection = encryptObjectPasswordField(connection, field, encryptor);
   }
+  if (connection.duckdbOptions) {
+    connection = {
+      ...connection,
+      duckdbOptions: Object.fromEntries(
+        Object.entries(connection.duckdbOptions).map(([key, value]) => {
+          if (typeof value !== 'string') return [key, value];
+          if (duckdbSecretOptionSet.has(key)) {
+            return [key, encryptObjectPasswordField({ value }, 'value', encryptor).value];
+          }
+          return [key, decryptObjectPasswordField({ value }, 'value', encryptor).value];
+        })
+      ),
+    };
+  }
   return connection;
 }
 
-function maskConnection(connection) {
+function maskConnection(connection, encryptor = null) {
   if (!connection) return connection;
-  return _.omit(connection, [...fieldsToEncrypt, ...additionalFieldsToMask]);
+  const masked = _.omit(connection, [...fieldsToEncrypt, ...additionalFieldsToMask, 'duckdbOptions']);
+  if (connection.duckdbOptions) {
+    masked.duckdbOptions = Object.fromEntries(
+      Object.entries(connection.duckdbOptions).map(([key, value]) => {
+        if (typeof value !== 'string') return [key, value];
+        if (duckdbSecretOptionSet.has(key)) {
+          return [key, encryptObjectPasswordField({ value }, 'value', encryptor).value];
+        }
+        return [key, decryptObjectPasswordField({ value }, 'value', encryptor).value];
+      })
+    );
+  }
+  return masked;
 }
 
 function decryptConnection(connection, encryptor = null) {
   for (const field of fieldsToEncrypt) {
     connection = decryptObjectPasswordField(connection, field, encryptor);
+  }
+  if (connection.duckdbOptions) {
+    connection = {
+      ...connection,
+      duckdbOptions: Object.fromEntries(
+        Object.entries(connection.duckdbOptions).map(([key, value]) => [
+          key,
+          typeof value === 'string' ? decryptObjectPasswordField({ value }, 'value', encryptor).value : value,
+        ])
+      ),
+    };
   }
   return connection;
 }
@@ -232,6 +279,20 @@ function recryptConnection(connection, decryptEncryptor, encryptEncryptor) {
   for (const field of fieldsToEncrypt) {
     connection = recryptObjectPasswordField(connection, field, decryptEncryptor, encryptEncryptor);
   }
+  if (connection.duckdbOptions) {
+    connection = {
+      ...connection,
+      duckdbOptions: Object.fromEntries(
+        Object.entries(connection.duckdbOptions).map(([key, value]) => {
+          if (typeof value !== 'string' || !value.startsWith('crypt:')) return [key, value];
+          if (duckdbSecretOptionSet.has(key)) {
+            return [key, recryptObjectPasswordField({ value }, 'value', decryptEncryptor, encryptEncryptor).value];
+          }
+          return [key, decryptObjectPasswordField({ value }, 'value', decryptEncryptor).value];
+        })
+      ),
+    };
+  }
   return connection;
 }
 
@@ -247,6 +308,7 @@ module.exports = {
   decryptUser,
   decryptConnection,
   maskConnection,
+  duckdbSecretOptions,
   pickSafeConnectionInfo,
   loadEncryptionKeyFromExternal,
   getEncryptionKey,

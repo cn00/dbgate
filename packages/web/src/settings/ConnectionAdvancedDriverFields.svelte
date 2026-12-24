@@ -7,6 +7,7 @@
   import { getFormContext } from '../forms/FormProviderCore.svelte';
   import FormTextAreaField from '../forms/FormTextAreaField.svelte';
   import FormArgumentList from '../forms/FormArgumentList.svelte';
+  import ConnectionOptions from './ConnectionOptions.svelte';
   import { _t } from '../translations';
   import { useConfig } from '../utility/metadataLoaders';
 
@@ -99,6 +100,10 @@
 
 {#if advancedFields}
   <FormArgumentList args={advancedFields} isReadOnly={isFormReadOnly} />
+{/if}
+
+{#if driver?.hasDuckdbOptions}
+  <ConnectionOptions {engine} disabled={isConnected || isFormReadOnly} />
 {/if}
 
 <style>

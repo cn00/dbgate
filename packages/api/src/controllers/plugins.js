@@ -12,6 +12,7 @@ const _ = require('lodash');
 const platformInfo = require('../utility/platformInfo');
 const { checkSecureDirectories } = require('../utility/security');
 const packagedPluginsContent = require('../packagedPluginsContent');
+const { duckdbSecretOptions } = require('../utility/crypting');
 
 module.exports = {
   script_access: 'user',
@@ -221,6 +222,20 @@ module.exports = {
     const driver = content.drivers.find(x => x.engine == engine);
     if (!driver || !driver.getAuthTypes) return null;
     return driver.getAuthTypes() || null;
+  },
+
+  connectionOptions_access: 'user',
+  connectionOptions_meta: true,
+  async connectionOptions({ engine }) {
+    const packageName = extractPackageName(engine);
+    if (!packageName) throw new Error('DBGM-00000 Missing engine package name');
+    const content = requirePlugin(packageName);
+    const driver = content.drivers.find(x => x.engine == engine);
+    if (!driver?.getConnectionOptions) throw new Error('DBGM-00000 Connection options are not supported');
+    return {
+      descriptions: driver.getConnectionOptions(),
+      secretOptions: packageName === 'dbgate-plugin-duckdb' ? duckdbSecretOptions : [],
+    };
   },
 
   // async _init() {

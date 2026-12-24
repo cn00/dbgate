@@ -68,6 +68,44 @@ describe('Add connection', () => {
     cy.themeshot('new-connection-d1');
   });
 
+  it('configures DuckDB options and synchronizes read-only mode', () => {
+    cy.intercept('POST', '**/connections/test', { msgtype: 'connected', version: 'test' }).as('testDuckdb');
+    cy.testid('ConnectionList_buttonNewConnection').click();
+    cy.testid('ConnectionDriverFields_connectionType').select('DuckDB');
+    cy.testid('ConnectionDriverFields_databaseFile').type('/tmp/test.duckdb');
+    cy.testid('ConnectionTab_tabAdvanced').click();
+
+    cy.get('.select-testid-ConnectionOptions_add input').type('threads');
+    cy.contains(/^threads$/).click();
+    cy.testid('ConnectionOptions_value_threads')
+      .should('have.attr', 'type', 'text');
+    cy.testid('ConnectionOptions_toggle_threads').find('.mdi-eye-off').should('exist');
+    cy.testid('ConnectionOptions_value_threads').type('1');
+    cy.get('.select-testid-ConnectionOptions_add input').type('s3_secret_access_key');
+    cy.contains(/^s3_secret_access_key$/).click();
+    cy.testid('ConnectionOptions_value_s3_secret_access_key').should('have.attr', 'type', 'password');
+    cy.testid('ConnectionOptions_toggle_s3_secret_access_key').find('.mdi-eye').should('exist');
+    cy.testid('ConnectionOptions_toggle_s3_secret_access_key').click();
+    cy.testid('ConnectionOptions_value_s3_secret_access_key').should('have.attr', 'type', 'text');
+    cy.testid('ConnectionOptions_toggle_s3_secret_access_key').find('.mdi-eye-off').should('exist');
+    cy.testid('ConnectionOptions_value_s3_secret_access_key').type('test-secret');
+    cy.get('.select-testid-ConnectionOptions_add input').type('access_mode');
+    cy.contains(/^access_mode$/).click();
+    cy.testid('ConnectionOptions_accessMode').select('READ_ONLY');
+    cy.testid('ConnectionTab_buttonTest').click();
+
+    cy.wait('@testDuckdb').its('request.body.connection').should(connection => {
+      expect(connection.isReadOnly).to.equal(true);
+      expect(connection.singleDatabase).to.equal(true);
+      expect(connection.defaultDatabase).to.equal('test.duckdb');
+      expect(connection.duckdbOptions).to.deep.equal({
+        threads: '1',
+        s3_secret_access_key: 'test-secret',
+        access_mode: 'READ_ONLY',
+      });
+    });
+  });
+
   it('SSH connection - user + password', () => {
     cy.contains('Connections');
 

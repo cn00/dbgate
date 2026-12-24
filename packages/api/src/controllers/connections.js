@@ -570,9 +570,11 @@ module.exports = {
 
     const cloudMatch = conid.match(/^cloud\:\/\/(.+)\/(.+)$/);
     if (cloudMatch) {
-      const { loadCachedCloudConnection } = require('../utility/cloudIntf');
+      const { loadCachedCloudConnection, getCloudFolderEncryptor } = require('../utility/cloudIntf');
       const conn = await loadCachedCloudConnection(cloudMatch[1], cloudMatch[2]);
-      return conn;
+      if (!mask) return conn;
+      const folderEncryptor = await getCloudFolderEncryptor(cloudMatch[1]);
+      return maskConnection(conn, folderEncryptor);
     }
 
     const storage = require('./storage');

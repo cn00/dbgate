@@ -164,6 +164,7 @@
     <FormTextField
       label={_t('connection.databaseFilePath', { defaultMessage: 'Database file (path on server)' })}
       name="databaseFile"
+      data-testid="ConnectionDriverFields_databaseFile"
       disabled={isConnected || isFormReadOnly || disabledFields.includes('databaseFile')}
     />
   {/if}

@@ -74,6 +74,7 @@
     driver?.showConnectionField?.('allowedDatabases', $values, showConnectionFieldArgs) === true ||
     driver?.showConnectionField?.('httpProxyUrl', $values, showConnectionFieldArgs) === true ||
     driver?.showConnectionField?.('enableCleartextPlugin', $values, showConnectionFieldArgs) === true ||
+    !!driver?.hasDuckdbOptions ||
     !!driver?.getAdvancedConnectionFields?.();
 
   const testIdRef = createRef(0);

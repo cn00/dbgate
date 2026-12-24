@@ -303,6 +303,8 @@ export interface EngineDriver<TClient = any, TDataBase = any> extends FilterBeha
   ) => boolean;
   showConnectionTab?: (tab: 'ssl' | 'sshTunnel', values: any) => boolean;
   beforeConnectionSave?: (values: any) => any;
+  hasDuckdbOptions?: boolean;
+  getConnectionOptions?: () => Record<string, string>;
   databaseUrlPlaceholder?: string;
   defaultAuthTypeName?: string;
   authTypeFirst?: boolean;

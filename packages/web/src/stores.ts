@@ -38,6 +38,7 @@ const connectionSecretFields = [
   'databaseUrl',
   'httpProxyUrl',
   'connectionDefinition',
+  'duckdbOptions',
   'secretAccessKey',
   'sessionToken',
   'endpointKey',

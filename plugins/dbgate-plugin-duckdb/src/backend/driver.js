@@ -43,9 +43,13 @@ function getReturningStatementTypes() {
 const driver = {
   ...driverBase,
   analyserClass: Analyser,
-  async connect({ databaseFile, isReadOnly }) {
+  getConnectionOptions() {
+    return getDuckDb().configurationOptionDescriptions();
+  },
+  async connect({ databaseFile, isReadOnly, duckdbOptions }) {
     const instance = await getDuckDb().DuckDBInstance.create(databaseFile, {
-      readOnly: isReadOnly,
+      ...duckdbOptions,
+      access_mode: isReadOnly ? 'READ_ONLY' : (duckdbOptions?.access_mode || 'READ_WRITE'),
     });
     const connection = await instance.connect();
 
@@ -237,6 +241,11 @@ const driver = {
       version,
       versionText: `DuckDB ${version}`,
     };
+  },
+
+  async listDatabases(dbhan) {
+    const { rows } = await this.query(dbhan, 'SELECT current_database() AS name');
+    return rows;
   },
 
   async listSchemas(dbhan) {
