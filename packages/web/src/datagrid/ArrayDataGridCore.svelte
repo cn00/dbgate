@@ -117,11 +117,12 @@
   );
 </script>
 
-{#if isLoading}
-  <LoadingInfo wrapper message="Loading data" />
-{:else if errorMessage}
+{#if errorMessage}
   <ErrorInfo message={errorMessage} />
 {:else if grider}
+  {#if isLoading}
+    <LoadingInfo wrapper message="Loading data" />
+  {/if}
   <DataGridCore
     {...$$props}
     {grider}
