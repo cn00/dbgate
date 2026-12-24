@@ -107,6 +107,65 @@ describe('REST API connections', () => {
     cy.get('@odataExecute.all').should('have.length', 0);
   });
 
+  it('filters EntitySets by comma-separated search terms', () => {
+    cy.intercept('POST', '**/rest-connections/get-api-info', {
+      categories: [{
+        name: 'EntitySet',
+        endpoints: ['agent_message', 'agent2_users', 'products'].map(name => ({
+          method: 'GET', path: `/${name}`, summary: name, parameters: [],
+        })),
+      }],
+    }).as('odataInfo');
+
+    cy.contains('REST OData').click();
+    cy.wait('@odataInfo');
+    cy.testid('RestApiContentWidget_search').type('message, agent2,');
+    cy.testid('RestApiContentWidget_entitySet_agent_message').should('be.visible');
+    cy.testid('RestApiContentWidget_entitySet_agent2_users').should('be.visible');
+    cy.testid('RestApiContentWidget_entitySet_products').should('not.exist');
+    cy.testid('RestApiContentWidget_entitySet_agent_message').find('.highlight').should('contain.text', 'message');
+    cy.testid('RestApiContentWidget_search').clear().type('products');
+    cy.testid('RestApiContentWidget_entitySet_products').should('be.visible');
+    cy.testid('RestApiContentWidget_entitySet_agent_message').should('not.exist');
+  });
+
+  it('uses the shared database search options to find OData columns', () => {
+    cy.intercept('POST', '**/rest-connections/get-api-info', {
+      categories: [{
+        name: 'EntitySet',
+        endpoints: ['Users', 'Orders'].map(name => ({
+          method: 'GET', path: `/${name}`, summary: name, parameters: [],
+        })),
+      }],
+      odataMetadata: {
+        entitySets: {
+          Users: { name: 'Users', entityType: 'Test.User', navigationBindings: {} },
+          Orders: { name: 'Orders', entityType: 'Test.Order', navigationBindings: {} },
+        },
+        entityTypes: {
+          'Test.User': { typeName: 'User', fullTypeName: 'Test.User', properties: [{ name: 'email', type: 'Edm.String' }] },
+          'Test.Order': { typeName: 'Order', fullTypeName: 'Test.Order', properties: [{ name: 'total', type: 'Edm.Decimal' }] },
+        },
+      },
+    }).as('odataInfo');
+    cy.window().then(win => win.localStorage.setItem('databaseObjectAppObjectSearchSettings2', JSON.stringify({
+      pureName: true, schemaName: false, columnName: false, columnDataType: false,
+      tableComment: true, columnComment: false, sqlObjectText: false, tableEngine: false, tablesWithRows: false,
+    })));
+    cy.reload();
+    cy.contains('REST OData').click();
+    cy.wait('@odataInfo');
+    cy.testid('RestApiContentWidget_search').type('email,Orders');
+    cy.testid('RestApiContentWidget_entitySet_Users').should('not.exist');
+    cy.testid('RestApiContentWidget_entitySet_Orders').should('be.visible');
+    cy.testid('RestApiContentWidget_searchMenuDropDown').click();
+    cy.contains('Column name').click();
+    cy.testid('RestApiContentWidget_entitySet_Users').should('be.visible');
+    cy.testid('RestApiContentWidget_column_Users_email').should('be.visible');
+    cy.testid('RestApiContentWidget_column_Users_email').find('.highlight').should('have.text', 'email');
+    cy.testid('RestApiContentWidget_entitySet_Orders').should('be.visible');
+  });
+
   it('keeps the entity set search visible while the list scrolls', () => {
     cy.intercept('POST', '**/rest-connections/get-api-info', {
       categories: [

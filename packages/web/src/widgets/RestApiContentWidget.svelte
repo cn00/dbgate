@@ -9,8 +9,12 @@
   import FontIcon from '../icons/FontIcon.svelte';
   import { chevronExpandIcon } from '../icons/expandIcons';
   import { parseODataMetadataDocument, type ODataMetadataDocument } from 'dbgate-rest';
+  import { filterName, filterNameCompoud } from 'dbgate-tools';
   import { apiCall } from '../utility/api';
   import { _t } from '../translations';
+  import { databaseObjectAppObjectSearchSettings, getDatabaseObjectAppObjectSearchSettings } from '../stores';
+  import DropDownButton from '../buttons/DropDownButton.svelte';
+  import TokenizedFilteredText from './TokenizedFilteredText.svelte';
 
   export let conid;
   export let isOData = false;
@@ -65,20 +69,45 @@
   $: selectedCategory =
     definition?.categories?.find(category => category.name === selectedCategoryName) || null;
   $: metadata = fetchedMetadata || definition?.odataMetadata;
+  $: searchingColumns = !!filter && ($databaseObjectAppObjectSearchSettings.columnName ||
+    $databaseObjectAppObjectSearchSettings.columnDataType);
   $: if (
     isOData &&
     definition &&
     !metadataLoading &&
     !metadataError &&
     !fetchedMetadata &&
-    Object.keys(expandedEntitySets).some(name => expandedEntitySets[name] && !getEntitySetColumns(name, metadata).length)
+    (Object.keys(expandedEntitySets).some(name => expandedEntitySets[name] && !getEntitySetColumns(name, metadata).length) ||
+      (searchingColumns && !Object.values(metadata?.entityTypes || {}).some(type => Array.isArray(type.properties))))
   ) {
     void loadMetadata();
   }
   $: entitySetEndpoints = getEntitySetEndpoints(definition);
-  $: filteredEntitySets = entitySetEndpoints.filter(item =>
-    !filter || `${item.name} ${item.summary || ''}`.toLowerCase().includes(filter.toLowerCase())
-  );
+  $: filteredEntitySets = entitySetEndpoints
+    .map(item => ({ ...item, match: matchEntitySet(item, filter, $databaseObjectAppObjectSearchSettings, metadata) }))
+    .filter(item => item.match !== 'none');
+
+  function matchEntitySet(item, search, settings, document) {
+    const main = settings.pureName ? [item.name] : [];
+    const children = getEntitySetColumns(item.name, document).flatMap(property => [
+      ...(settings.columnName ? [property.name] : []),
+      ...(settings.columnDataType ? [property.type, mapEdmType(property.type)] : []),
+    ]);
+    return filterNameCompoud(search, main, children);
+  }
+
+  function createSearchMenu() {
+    return [
+      { label: _t('sqlObject.searchBy', { defaultMessage: 'Search by:' }), isBold: true, disabled: true },
+      { label: _t('sqlObject.tableViewProcedureName', { defaultMessage: 'Table/view/procedure name' }), switchValue: 'pureName' },
+      { label: _t('sqlObject.columnName', { defaultMessage: 'Column name' }), switchValue: 'columnName' },
+      { label: _t('sqlObject.columnDataType', { defaultMessage: 'Column data type' }), switchValue: 'columnDataType' },
+    ].map(item => ({
+      ...item,
+      switchStore: databaseObjectAppObjectSearchSettings,
+      switchStoreGetter: getDatabaseObjectAppObjectSearchSettings,
+    }));
+  }
 
   function openEndpoint(endpoint: any) {
     if (isOData) {
@@ -257,10 +286,21 @@
           data-testid="RestApiContentWidget_search"
         />
         <CloseSearchButton bind:filter />
+        <DropDownButton
+          icon={filter ? 'img filter-active' : 'icon filter'}
+          menu={createSearchMenu}
+          narrow={false}
+          data-testid="RestApiContentWidget_searchMenuDropDown"
+        />
       </SearchBoxWrapper>
     </div>
 
     <div class="object-group" data-testid="RestApiContentWidget_entitySets">
+      {#if searchingColumns && metadataLoading}
+        <LoadingInfo message={_t('sqlObject.loadingStructure', { defaultMessage: 'Loading database structure' })} />
+      {:else if searchingColumns && metadataError}
+        <ErrorInfo message={metadataError} isSmall />
+      {/if}
       <div class="group-title">
         {_t('dbObject.tables', { defaultMessage: 'Tables' })} ({filteredEntitySets.length})
       </div>
@@ -286,12 +326,12 @@
             >
               <FontIcon icon="img table" />
               <span class="entity-set-name" title={endpoint.summary || endpoint.name}>
-                {endpoint.name}
+                <TokenizedFilteredText text={endpoint.name} {filter} />
               </span>
             </button>
           </div>
 
-          {#if expandedEntitySets[endpoint.name]}
+          {#if expandedEntitySets[endpoint.name] || (filter && endpoint.match === 'child')}
             <div class="columns" data-testid={`RestApiContentWidget_columns_${endpoint.name}`}>
               {#if metadataLoading}
                 <LoadingInfo message={_t('sqlObject.loadingStructure', { defaultMessage: 'Loading database structure' })} />
@@ -300,11 +340,20 @@
               {:else if !getEntitySetColumns(endpoint.name, metadata).length}
                 <ErrorInfo message={_t('odata.columnsUnavailable', { defaultMessage: 'Column metadata is not available' })} isSmall />
               {:else}
-                {#each getEntitySetColumns(endpoint.name, metadata) as property (property.name)}
+                {#each getEntitySetColumns(endpoint.name, metadata).filter(property =>
+                  endpoint.match !== 'child' || filterName(filter,
+                    $databaseObjectAppObjectSearchSettings.columnName ? property.name : '',
+                    $databaseObjectAppObjectSearchSettings.columnDataType ? property.type : '',
+                    $databaseObjectAppObjectSearchSettings.columnDataType ? mapEdmType(property.type) : '')
+                ) as property (property.name)}
                   <div class="column" data-testid={`RestApiContentWidget_column_${endpoint.name}_${property.name}`}>
                     <FontIcon icon="icon column" />
-                    <span class="column-name">{property.name}</span>
-                    <span class="column-type">{mapEdmType(property.type)}</span>
+                    <span class="column-name">
+                      <TokenizedFilteredText text={property.name} filter={$databaseObjectAppObjectSearchSettings.columnName ? filter : ''} />
+                    </span>
+                    <span class="column-type">
+                      <TokenizedFilteredText text={mapEdmType(property.type)} filter={$databaseObjectAppObjectSearchSettings.columnDataType ? filter : ''} />
+                    </span>
                   </div>
                 {/each}
               {/if}
