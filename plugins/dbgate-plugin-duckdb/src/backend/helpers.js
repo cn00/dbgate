@@ -4,6 +4,8 @@ const {
   DuckDBDateValue,
   DuckDBTimeValue,
   DuckDBIntervalValue,
+  DuckDBTimestampTZValue,
+  DuckDBTimestampTZNanosecondsValue,
   DuckDBBlobValue,
   DuckDBBitValue,
   DuckDBUUIDValue,
@@ -44,6 +46,10 @@ function _normalizeValue(value) {
   if (value instanceof DuckDBTimestampValue) {
     const date = new Date(Number(value.micros / 1000n));
     return date.toISOString();
+  }
+
+  if (value instanceof DuckDBTimestampTZValue || value instanceof DuckDBTimestampTZNanosecondsValue) {
+    return value.toString();
   }
 
   if (value instanceof DuckDBDecimalValue) {

@@ -56,6 +56,25 @@ test('exposes DuckDB option descriptions and accepts automatic access mode', asy
   }
 });
 
+test('formats TIMESTAMPTZ values as timezone-aware strings', async () => {
+  const dbhan = await driver.connect({ databaseFile: ':memory:' });
+  try {
+    const raw = await dbhan.client.runAndReadAll(
+      "SELECT TIMESTAMPTZ '2026-12-17 07:44:08.679275+00' AS created_at"
+    );
+    const expected = raw.getRowObjects()[0].created_at.toString();
+    const result = await driver.query(
+      dbhan,
+      "SELECT TIMESTAMPTZ '2026-12-17 07:44:08.679275+00' AS created_at"
+    );
+
+    assert.equal(result.rows[0].created_at, expected);
+    assert.match(result.rows[0].created_at, /\.679275[+-]\d{2}/);
+  } finally {
+    await driver.close(dbhan);
+  }
+});
+
 test('access mode updates the application read-only flag without changing legacy connections', () => {
   assert.equal(driver.beforeConnectionSave({ isReadOnly: true }).isReadOnly, true);
   assert.equal(driver.beforeConnectionSave({ duckdbOptions: { access_mode: 'READ_ONLY' } }).isReadOnly, true);
