@@ -1,5 +1,6 @@
 module.exports = {
   connections_meta: true,
+  connections_access: { permission: 'admin/connections' },
   async connections(req) {
     return null;
   },
@@ -9,11 +10,13 @@ module.exports = {
   },
 
   getConnection_meta: true,
+  getConnection_access: { permission: 'admin/connections' },
   async getConnection({ conid }) {
     return null;
   },
 
   getConnectionsForLoginPage_meta: true,
+  getConnectionsForLoginPage_access: 'public',
   async getConnectionsForLoginPage() {
     return null;
   },
@@ -23,11 +26,13 @@ module.exports = {
   },
 
   readConfig_meta: true,
+  readConfig_access: { permission: 'admin/settings' },
   async readConfig({ group }) {
     return {};
   },
 
   sendAuditLog_meta: true,
+  sendAuditLog_access: 'user',
   async sendAuditLog({}) {
     return null;
   },
