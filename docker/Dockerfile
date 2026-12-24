@@ -1,4 +1,4 @@
-FROM node:22-slim
+FROM public.ecr.aws/docker/library/node:24-bookworm
 
 LABEL org.opencontainers.image.source="https://github.com/dbgate/dbgate"
 

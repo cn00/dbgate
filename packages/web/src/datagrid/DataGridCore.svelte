@@ -558,6 +558,7 @@
 
   let currentCell = topLeftCell;
   let selectedCells = [topLeftCell];
+  let contextMenuHeaderColumn = null;
   let dragStartCell = nullCell;
   let shiftDragStartCell = nullCell;
   let autofillDragStartCell = nullCell;
@@ -1633,6 +1634,8 @@
     const cell = cellFromEvent(event);
 
     if (event.button == 2) {
+      currentCell = cell;
+      contextMenuHeaderColumn = getHeaderColumnFromCell(cell);
       if (cell && !cellIsSelected(cell[0], cell[1], selectedCells)) {
         selectedCells = [cell];
       }
@@ -1717,6 +1720,14 @@
       selectedCells = getCellRange(dragStartCell, cell);
       dragStartCell = null;
     }
+  }
+
+  function handleGridContextMenu(event) {
+    const cell = cellFromEvent(event);
+    if (!cell) return;
+    currentCell = cell;
+    contextMenuHeaderColumn = getHeaderColumnFromCell(cell);
+    selectedCells = [cell];
     if (autofillDragStartCell) {
       const currentRowNumber = currentCell[0];
       if (_.isNumber(currentRowNumber)) {
@@ -2168,6 +2179,12 @@
     if (domFocusField) domFocusField.focus();
   };
 
+  function getHeaderColumnFromCell(cell) {
+    if (cell?.[0] != 'header' || !_.isNumber(cell?.[1])) return null;
+    const modelIndex = columnSizes.realToModel(cell[1]);
+    return modelIndex >= 0 ? columns[modelIndex] : null;
+  }
+
   const [inplaceEditorState, dispatchInsplaceEditor] = createReducer((state, action) => {
     switch (action.type) {
       case 'show':
@@ -2315,28 +2332,28 @@
   const menu = getContextMenu();
 
   function buildMenu() {
-    const headerColumn =
-      currentCell?.[0] == 'header' && _.isNumber(currentCell?.[1])
-        ? columns[columnSizes.realToModel(currentCell[1])]
-        : null;
+    const headerColumn = contextMenuHeaderColumn;
     return [
       menu,
       headerColumn
         ? {
             text: _t('datagrid.fixToLeft', { defaultMessage: 'Fix to Left' }),
             onClick: () => display.setFixedColumn(headerColumn.uniqueName, 'left'),
+            tag: 'switch',
           }
         : null,
       headerColumn
         ? {
             text: _t('datagrid.fixToRight', { defaultMessage: 'Fix to Right' }),
             onClick: () => display.setFixedColumn(headerColumn.uniqueName, 'right'),
+            tag: 'switch',
           }
         : null,
       headerColumn
         ? {
             text: _t('datagrid.unfix', { defaultMessage: 'Unfix' }),
             onClick: () => display.setFixedColumn(headerColumn.uniqueName, null),
+            tag: 'switch',
           }
         : null,
       {
@@ -2463,6 +2480,7 @@
         on:mousedown={handleGridMouseDown}
         on:mousemove={handleGridMouseMove}
         on:mouseup={handleGridMouseUp}
+        on:contextmenu={handleGridContextMenu}
       >
         <thead>
           <tr>
