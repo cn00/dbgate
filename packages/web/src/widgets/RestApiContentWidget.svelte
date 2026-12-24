@@ -24,6 +24,8 @@
   let metadataLoading = false;
   let metadataError = '';
   let metadataConid = '';
+  let lastDefinition: any = null;
+  let metadataGeneration = 0;
 
   $: apiInfo = useRestApiInfo({ conid });
   $: if (conid !== metadataConid) {
@@ -43,6 +45,14 @@
   $: loadingDefinition = $apiInfo === undefined;
   $: definitionError = $apiInfo?.errorMessage || '';
 
+  $: if (definition !== lastDefinition) {
+    lastDefinition = definition;
+    fetchedMetadata = null;
+    metadataError = '';
+    metadataLoading = false;
+    metadataGeneration += 1;
+  }
+
   $: if (definition && lastLoadKey !== `${conid}:${JSON.stringify(definition)}`) {
     lastLoadKey = `${conid}:${JSON.stringify(definition)}`;
     selectedCategoryName = definition.categories?.[0]?.name || '';
@@ -55,6 +65,16 @@
   $: selectedCategory =
     definition?.categories?.find(category => category.name === selectedCategoryName) || null;
   $: metadata = fetchedMetadata || definition?.odataMetadata;
+  $: if (
+    isOData &&
+    definition &&
+    !metadataLoading &&
+    !metadataError &&
+    !fetchedMetadata &&
+    Object.keys(expandedEntitySets).some(name => expandedEntitySets[name] && !getEntitySetColumns(name, metadata).length)
+  ) {
+    void loadMetadata();
+  }
   $: entitySetEndpoints = getEntitySetEndpoints(definition);
   $: filteredEntitySets = entitySetEndpoints.filter(item =>
     !filter || `${item.name} ${item.summary || ''}`.toLowerCase().includes(filter.toLowerCase())
@@ -124,6 +144,7 @@
 
   async function loadMetadata() {
     const requestConid = conid;
+    const generation = metadataGeneration;
     metadataLoading = true;
     metadataError = '';
     try {
@@ -134,7 +155,7 @@
         method: 'GET',
         parameters: {},
       });
-      if (requestConid !== conid) return;
+      if (requestConid !== conid || generation !== metadataGeneration) return;
       if (response?.errorMessage) throw new Error(response.errorMessage);
       if (typeof response?.data !== 'string') throw new Error('Invalid OData metadata response');
       const parsed = parseODataMetadataDocument(response.data);
@@ -148,9 +169,11 @@
       }
       fetchedMetadata = parsed;
     } catch (error: any) {
-      if (requestConid === conid) metadataError = error?.message || 'Failed to load OData metadata';
+      if (requestConid === conid && generation === metadataGeneration) {
+        metadataError = error?.message || 'Failed to load OData metadata';
+      }
     } finally {
-      if (requestConid === conid) metadataLoading = false;
+      if (requestConid === conid && generation === metadataGeneration) metadataLoading = false;
     }
   }
 

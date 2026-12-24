@@ -134,6 +134,29 @@ describe('REST API connections', () => {
         expect($input[0].getBoundingClientRect().top).to.be.closeTo(initialTop, 1);
         expect($input).to.be.visible;
       });
+
+      it('refreshes the entity set model from the status bar', () => {
+        let refreshed = false;
+        cy.intercept('POST', '**/rest-connections/get-api-info', req => {
+          const name = refreshed ? 'Products' : 'Users';
+          req.reply({
+            categories: [{ name: 'EntitySet', endpoints: [{ method: 'GET', path: `/${name}`, summary: name, parameters: [] }] }],
+          });
+        }).as('odataInfo');
+        cy.intercept('POST', '**/rest-connections/refresh', req => {
+          refreshed = true;
+          req.reply({ categories: [] });
+        }).as('refreshOData');
+
+        cy.contains('REST OData').click();
+        cy.wait('@odataInfo');
+        cy.testid('RestApiContentWidget_entitySet_Users').should('be.visible');
+        cy.testid('StatusBar_refreshEntitySets').click();
+        cy.wait('@refreshOData');
+        cy.wait('@odataInfo');
+        cy.testid('RestApiContentWidget_entitySet_Products').should('be.visible');
+        cy.testid('RestApiContentWidget_entitySet_Users').should('not.exist');
+      });
     });
   });
 });

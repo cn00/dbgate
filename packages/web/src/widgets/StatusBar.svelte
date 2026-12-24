@@ -29,11 +29,15 @@
   import { apiCall } from '../utility/api';
   import { statusBarTabInfo } from '../utility/statusBarStore';
   import { isProApp } from '../utility/proTools';
+  import { dispatchCacheChange } from '../utility/cache';
+  import { showSnackbarError } from '../utility/snackbar';
+  import { _t } from '../translations';
 
   $: databaseName = $currentDatabase && $currentDatabase.name;
   $: connection = $currentDatabase && $currentDatabase.connection;
   $: driver = findEngineDriver(connection, $extensions);
   $: isRestConnection = driver?.databaseEngineTypes?.includes('rest');
+  $: isODataConnection = driver?.databaseEngineTypes?.includes('odata');
   $: dbid = connection ? { conid: connection._id, database: databaseName } : null;
   $: databaseStatus = useDatabaseStatus(dbid || {});
   $: restStatus = useRestStatus(connection ? { conid: connection._id } : {});
@@ -54,6 +58,8 @@
   $: databaseButtonForeground = useConnectionColor(dbid, 'foreground', 'color: ', false);
 
   let timerValue = 1;
+  let refreshingODataConid: string | null = null;
+  let odataRefreshTimes: Record<string, number> = {};
 
   setInterval(() => {
     timerValue++;
@@ -62,6 +68,26 @@
   async function handleSyncModel() {
     if (connection && databaseName) {
       await apiCall('database-connections/sync-model', { conid: connection._id, database: databaseName });
+    }
+  }
+
+  async function handleRefreshODataModel() {
+    const conid = connection?._id;
+    if (!conid || refreshingODataConid) return;
+    refreshingODataConid = conid;
+    try {
+      const result = await apiCall('rest-connections/refresh', { conid, keepOpen: true });
+      if (result?.errorMessage) return;
+      if (!result) {
+        showSnackbarError(_t('odata.refreshError', { defaultMessage: 'Failed to refresh EntitySets' }));
+        return;
+      }
+      odataRefreshTimes = { ...odataRefreshTimes, [conid]: Date.now() };
+      dispatchCacheChange({ key: 'rest-api-info-changed', conid });
+    } catch (error) {
+      showSnackbarError(error?.message || _t('odata.refreshError', { defaultMessage: 'Failed to refresh EntitySets' }));
+    } finally {
+      refreshingODataConid = null;
     }
   }
 </script>
@@ -152,7 +178,25 @@
         </div>
       </div>
     {/if}
-    {#if $status?.analysedTime}
+    {#if isODataConnection && connection?._id}
+      <div
+        class="item flex clickable"
+        title={_t('odata.refreshModel', { defaultMessage: 'Refresh EntitySet model' })}
+        data-testid="StatusBar_refreshEntitySets"
+        on:click={handleRefreshODataModel}
+      >
+        <FontIcon icon={refreshingODataConid === connection._id ? 'icon loading' : 'icon history'} padRight />
+        <div class="version ml-1">
+          {#if refreshingODataConid === connection._id}
+            {_t('odata.refreshingModel', { defaultMessage: 'Refreshing EntitySets' })}
+          {:else if odataRefreshTimes[connection._id]}
+            {moment(odataRefreshTimes[connection._id]).fromNow() + (timerValue ? '' : '')}
+          {:else}
+            {_t('odata.refreshModel', { defaultMessage: 'Refresh EntitySet model' })}
+          {/if}
+        </div>
+      </div>
+    {:else if $status?.analysedTime}
       <div
         class="item flex clickable"
         title={`Last ${databaseName} model refresh: ${moment($status?.analysedTime).format(
