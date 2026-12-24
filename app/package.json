@@ -1,5 +1,5 @@
 {
-  "name": "dbgate",
+  "name": "dbgate-premium",
   "version": "7.0.0-alpha.1",
   "private": true,
   "author": "Jan Prochazka <jenasoft.database@gmail.com>",
@@ -9,16 +9,32 @@
     "electron-updater": "^6.8.9",
     "jsonwebtoken": "^9.0.3",
     "lodash.clonedeepwith": "^4.5.0",
-    "patch-package": "^8.0.1"
+    "patch-package": "^8.0.1",
+    "@clickhouse/client": "^1.24.1",
+    "wkx": "^0.5.0",
+    "pg-copy-streams": "^7.0.0",
+    "pg": "^8.23.1",
+    "bson": "^6.10.4",
+    "mongodb": "^6.21.0",
+    "mongodb-old": "npm:mongodb@6.16.0",
+    "@mongosh/browser-runtime-electron": "^3.29.1",
+    "@mongosh/service-provider-node-driver": "^3.18.1",
+    "tedious": "^20.3.7",
+    "mysql2": "^3.24.6",
+    "ioredis": "^6.0.0",
+    "@aws-sdk/rds-signer": "^3.1151.0",
+    "activedirectory2": "^2.1.0",
+    "axios": "^1.20.0",
+    "ssh2": "^1.17.0"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/dbgate/dbgate.git"
   },
   "build": {
-    "artifactName": "dbgate-${version}-${os}_${arch}.${ext}",
-    "appId": "org.dbgate",
-    "productName": "DbGate",
+    "artifactName": "dbgate-premium-${version}-${os}_${arch}.${ext}",
+    "appId": "org.dbgate.premium",
+    "productName": "DbGate Premium",
     "asarUnpack": "**/*.node",
     "mac": {
       "category": "database",
@@ -46,16 +62,12 @@
     },
     "linux": {
       "target": [
-        "deb",
-        "snap",
         {
           "target": "AppImage",
           "arch": [
-            "x64",
-            "arm64"
+            "x64"
           ]
-        },
-        "tar.gz"
+        }
       ],
       "icon": "icons/",
       "category": "Development",
@@ -86,15 +98,7 @@
         {
           "target": "nsis",
           "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64",
-            "arm64"
+            "x64"
           ]
         }
       ],
@@ -132,5 +136,12 @@
     "cross-env": "^10.1.0",
     "electron": "44.7.2",
     "electron-builder": "26.15.3"
+  },
+  "optionalDependencies": {
+    "@duckdb/node-api": "2.0.0-r.1",
+    "mongodb-client-encryption": "^6.5.0",
+    "oracledb": "^26.0.0",
+    "libsql": "0.5.29",
+    "better-sqlite3": "13.0.3"
   }
 }

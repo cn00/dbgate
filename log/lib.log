@@ -1,0 +1,677 @@
+yarn run v1.22.22
+$ concurrently --kill-others-on-fail "yarn start:sqltree" "yarn start:filterparser" "yarn start:datalib" "yarn start:tools" "yarn start:rest" "yarn build:plugins:frontend:watch"
+[1] $ yarn workspace dbgate-filterparser start
+[0] $ yarn workspace dbgate-sqltree start
+[2] $ yarn workspace dbgate-datalib start
+[3] $ yarn workspace dbgate-tools start
+[5] $ workspaces-run --parallel --only="dbgate-plugin-*" -- yarn build:frontend:watch
+[4] $ yarn workspace dbgate-rest start
+[3] (node:13853) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[3] (Use `node --trace-deprecation ...` to show where the warning was created)
+[1] (node:13839) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[1] (Use `node --trace-deprecation ...` to show where the warning was created)
+[2] (node:13841) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[2] (Use `node --trace-deprecation ...` to show where the warning was created)
+[0] (node:13838) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[0] (Use `node --trace-deprecation ...` to show where the warning was created)
+[4] (node:13867) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[4] (Use `node --trace-deprecation ...` to show where the warning was created)
+[1] warning package.json: No license field
+[2] warning package.json: No license field
+[3] (node:13908) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[3] (Use `node --trace-deprecation ...` to show where the warning was created)
+[1] $ tsc --watch
+[2] $ tsc --watch
+[0] (node:13927) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[0] (Use `node --trace-deprecation ...` to show where the warning was created)
+[3] $ tsc --watch
+[4] (node:13934) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[4] (Use `node --trace-deprecation ...` to show where the warning was created)
+[0] $ tsc --watch
+[4] $ tsc --watch
+[1] 
+[1] 6:22:12 PM - Starting compilation in watch mode...
+[1] 
+[2] 
+[2] 6:22:12 PM - Starting compilation in watch mode...
+[2] 
+[3] 
+[3] 6:22:12 PM - Starting compilation in watch mode...
+[3] 
+[0] 
+[0] 6:22:12 PM - Starting compilation in watch mode...
+[0] 
+[4] 
+[4] 6:22:12 PM - Starting compilation in watch mode...
+[4] 
+[0] 
+[0] 6:22:38 PM - Found 0 errors. Watching for file changes.
+[4] src/graphqlIntrospection.ts(2,36): error TS2307: Cannot find module 'axios' or its corresponding type declarations.
+[4] src/oDataAdapter.test.ts(9,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/oDataAdapter.test.ts(53,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(54,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(59,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(60,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(61,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(62,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(63,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(65,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(66,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(67,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(68,3): error TS2304: Cannot find name 'expect'.
+[4] src/oDataAdapter.test.ts(69,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(32,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restApiExecutor.test.ts(60,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(64,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(65,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(66,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(67,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(68,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(69,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(70,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(71,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(72,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(73,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(74,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(77,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restApiExecutor.test.ts(101,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(103,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(104,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(105,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(106,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(107,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(110,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restApiExecutor.test.ts(130,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(132,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.test.ts(133,3): error TS2304: Cannot find name 'expect'.
+[4] src/restApiExecutor.ts(1,36): error TS2307: Cannot find module 'axios' or its corresponding type declarations.
+[4] src/restAuthTools.test.ts(6,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(9,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(13,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(16,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(20,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(23,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(27,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(30,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(31,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(37,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(40,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(42,13): error TS2304: Cannot find name 'jest'.
+[4] src/restAuthTools.test.ts(52,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(55,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(57,13): error TS2304: Cannot find name 'jest'.
+[4] src/restAuthTools.test.ts(60,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(64,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(65,3): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(66,3): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(67,3): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(68,3): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(71,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(75,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(76,19): error TS2304: Cannot find name 'jest'.
+[4] src/restAuthTools.test.ts(79,11): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(82,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(85,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(86,19): error TS2304: Cannot find name 'jest'.
+[4] src/restAuthTools.test.ts(88,11): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(91,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(94,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[4] src/restAuthTools.test.ts(95,19): error TS2304: Cannot find name 'jest'.
+[4] src/restAuthTools.test.ts(105,5): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(106,7): error TS2304: Cannot find name 'expect'.
+[4] src/restAuthTools.test.ts(106,90): error TS2304: Cannot find name 'expect'.
+[4] 
+[4] 6:22:44 PM - Found 74 errors. Watching for file changes.
+[3] src/alterPlan.ts(513,13): error TS2349: This expression is not callable.
+[3]   No constituent of type 'boolean | Function' is callable.
+[3] src/driverBase.ts(37,13): error TS2345: Argument of type '(dmp: SqlDumper) => string | void' is not assignable to parameter of type 'string'.
+[3] src/driverBase.ts(52,13): error TS2345: Argument of type '(dmp: SqlDumper) => void' is not assignable to parameter of type 'string'.
+[3] src/extractErrorLogData.test.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/extractErrorLogData.test.ts(21,3): error TS2304: Cannot find name 'expect'.
+[3] src/extractErrorLogData.test.ts(22,3): error TS2304: Cannot find name 'expect'.
+[3] src/extractErrorLogData.test.ts(31,3): error TS2304: Cannot find name 'expect'.
+[3] src/extractErrorLogData.test.ts(34,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/extractErrorLogData.test.ts(42,3): error TS2552: Cannot find name 'expect'. Did you mean 'expected'?
+[3] src/extractErrorLogData.test.ts(43,3): error TS2552: Cannot find name 'expect'. Did you mean 'expected'?
+[3] src/extractErrorLogData.test.ts(46,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/extractErrorLogData.test.ts(48,3): error TS2304: Cannot find name 'expect'.
+[3] src/filterName.test.ts(3,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/filterName.test.ts(6,3): error TS2304: Cannot find name 'expect'.
+[3] src/filterName.test.ts(12,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/filterName.test.ts(15,3): error TS2304: Cannot find name 'expect'.
+[3] src/nameTools.ts(76,95): error TS2339: Property 'columnName' does not exist on type 'string | ColumnInfo'.
+[3]   Property 'columnName' does not exist on type 'string'.
+[3] src/nameTools.ts(83,3): error TS2322: Type 'Set<unknown>' is not assignable to type 'Set<string>'.
+[3]   Type 'unknown' is not assignable to type 'string'.
+[3] src/sqlEscaping.test.ts(14,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(15,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(16,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(17,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(20,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(21,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(23,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(31,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(32,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(35,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(38,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(43,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(46,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(50,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(53,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(54,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(57,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(62,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[3] src/sqlEscaping.test.ts(65,5): error TS2304: Cannot find name 'expect'.
+[3] src/sqlEscaping.test.ts(66,5): error TS2304: Cannot find name 'expect'.
+[3] src/testPermission.ts(22,57): error TS2339: Property 'split' does not exist on type 'string | string[]'.
+[3]   Property 'split' does not exist on type 'string[]'.
+[3] src/testPermission.ts(23,43): error TS2339: Property 'map' does not exist on type 'string | string[]'.
+[3]   Property 'map' does not exist on type 'string'.
+[3] src/testPermission.ts(25,38): error TS2339: Property 'map' does not exist on type 'string | string[]'.
+[3]   Property 'map' does not exist on type 'string'.
+[3] src/testPermission.ts(63,22): error TS2339: Property 'join' does not exist on type 'string | string[]'.
+[3]   Property 'join' does not exist on type 'string'.
+[3] 
+[3] 6:22:54 PM - Found 42 errors. Watching for file changes.
+[2] src/ChangeSet.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/CollectionGridDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/CustomGridDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/DataReplicator.ts(11,19): error TS2307: Cannot find module 'lodash/pick' or its corresponding type declarations.
+[2] src/DataReplicator.ts(12,19): error TS2307: Cannot find module 'lodash/omit' or its corresponding type declarations.
+[2] src/DataReplicator.ts(13,29): error TS2307: Cannot find module 'json-stable-stringify' or its corresponding type declarations.
+[2] src/EditableQueryResultDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/EditableQueryResultDisplay.ts(65,44): error TS2339: Property 'map' does not exist on type 'unknown'.
+[2] src/FreeTableGridDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/GridDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/JslGridDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/MacroDefinition.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/PerspectiveCache.ts(2,19): error TS2307: Cannot find module 'lodash/pick' or its corresponding type declarations.
+[2] src/PerspectiveCache.ts(3,18): error TS2307: Cannot find module 'lodash/zip' or its corresponding type declarations.
+[2] src/PerspectiveCache.ts(4,25): error TS2307: Cannot find module 'lodash/difference' or its corresponding type declarations.
+[2] src/PerspectiveCache.ts(5,19): error TS2307: Cannot find module 'debug' or its corresponding type declarations.
+[2] src/PerspectiveCache.ts(6,29): error TS2307: Cannot find module 'json-stable-stringify' or its corresponding type declarations.
+[2] src/PerspectiveDataLoader.ts(3,19): error TS2307: Cannot find module 'debug' or its corresponding type declarations.
+[2] src/PerspectiveDataLoader.ts(4,24): error TS2307: Cannot find module 'lodash/zipObject' or its corresponding type declarations.
+[2] src/PerspectiveDataLoader.ts(5,24): error TS2307: Cannot find module 'lodash/mapValues' or its corresponding type declarations.
+[2] src/PerspectiveDataLoader.ts(6,22): error TS2307: Cannot find module 'lodash/isArray' or its corresponding type declarations.
+[2] src/PerspectiveDataPattern.ts(3,23): error TS2307: Cannot find module 'lodash/isString' or its corresponding type declarations.
+[2] src/PerspectiveDataPattern.ts(4,28): error TS2307: Cannot find module 'lodash/isPlainObject' or its corresponding type declarations.
+[2] src/PerspectiveDataPattern.ts(5,23): error TS2307: Cannot find module 'lodash/isNumber' or its corresponding type declarations.
+[2] src/PerspectiveDataPattern.ts(6,24): error TS2307: Cannot find module 'lodash/isBoolean' or its corresponding type declarations.
+[2] src/PerspectiveDataPattern.ts(7,22): error TS2307: Cannot find module 'lodash/isArray' or its corresponding type declarations.
+[2] src/PerspectiveDataProvider.ts(1,19): error TS2307: Cannot find module 'debug' or its corresponding type declarations.
+[2] src/PerspectiveDisplay.ts(2,18): error TS2307: Cannot find module 'lodash/max' or its corresponding type declarations.
+[2] src/PerspectiveDisplay.ts(3,20): error TS2307: Cannot find module 'lodash/max' or its corresponding type declarations.
+[2] src/PerspectiveDisplay.ts(4,19): error TS2307: Cannot find module 'lodash/fill' or its corresponding type declarations.
+[2] src/PerspectiveDisplay.ts(5,24): error TS2307: Cannot find module 'lodash/findIndex' or its corresponding type declarations.
+[2] src/PerspectiveDisplay.ts(6,28): error TS2307: Cannot find module 'lodash/isPlainObject' or its corresponding type declarations.
+[2] src/PerspectiveDisplay.ts(7,22): error TS2307: Cannot find module 'lodash/isArray' or its corresponding type declarations.
+[2] src/PerspectiveDisplay.ts(8,19): error TS2307: Cannot find module 'debug' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(33,22): error TS2307: Cannot find module 'lodash/isEqual' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(34,22): error TS2307: Cannot find module 'lodash/isArray' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(35,24): error TS2307: Cannot find module 'lodash/cloneDeep' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(36,22): error TS2307: Cannot find module 'lodash/compact' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(37,19): error TS2307: Cannot find module 'lodash/uniq' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(38,22): error TS2307: Cannot find module 'lodash/flatten' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(39,21): error TS2307: Cannot find module 'lodash/uniqBy' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(40,21): error TS2307: Cannot find module 'lodash/sortBy' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(41,28): error TS2307: Cannot find module 'lodash/cloneDeepWith' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(42,24): error TS2307: Cannot find module 'lodash/findIndex' or its corresponding type declarations.
+[2] src/PerspectiveTreeNode.ts(44,29): error TS2307: Cannot find module 'json-stable-stringify' or its corresponding type declarations.
+[2] src/QueryResultChangeSet.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/ScriptDrivedDeployer.ts(3,21): error TS2307: Cannot find module 'lodash/sortBy' or its corresponding type declarations.
+[2] src/TableGridDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/ViewGridDisplay.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/chartProcessor.ts(9,21): error TS2307: Cannot find module 'lodash/sortBy' or its corresponding type declarations.
+[2] src/chartProcessor.ts(10,18): error TS2307: Cannot find module 'lodash/sum' or its corresponding type declarations.
+[2] src/chartProcessor.ts(11,24): error TS2307: Cannot find module 'lodash/zipObject' or its corresponding type declarations.
+[2] src/chartProcessor.ts(12,24): error TS2307: Cannot find module 'lodash/mapValues' or its corresponding type declarations.
+[2] src/chartProcessor.ts(13,19): error TS2307: Cannot find module 'lodash/pick' or its corresponding type declarations.
+[2] src/chartScoring.ts(1,21): error TS2307: Cannot find module 'lodash/sortBy' or its corresponding type declarations.
+[2] src/chartScoring.ts(2,18): error TS2307: Cannot find module 'lodash/sum' or its corresponding type declarations.
+[2] src/chartTools.ts(1,22): error TS2307: Cannot find module 'lodash/toPairs' or its corresponding type declarations.
+[2] src/chartTools.ts(2,20): error TS2307: Cannot find module 'lodash/sumBy' or its corresponding type declarations.
+[2] src/deleteCascade.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/runMacro.ts(1,15): error TS2307: Cannot find module 'lodash' or its corresponding type declarations.
+[2] src/runMacro.ts(4,20): error TS2307: Cannot find module 'moment' or its corresponding type declarations.
+[2] src/tests/PerspectiveDisplay.test.ts(10,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/PerspectiveDisplay.test.ts(31,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(32,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(33,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(38,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/PerspectiveDisplay.test.ts(70,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(72,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(73,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(74,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(76,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(77,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(78,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(80,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(81,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(82,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(84,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(85,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(87,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(93,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/PerspectiveDisplay.test.ts(125,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(127,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(132,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(133,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(135,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(136,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(137,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(139,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(140,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplay.test.ts(141,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(70,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(73,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(74,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(75,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(78,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(83,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(84,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(85,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(86,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(87,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(90,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(95,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(96,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/PerspectiveDisplayNoSql.test.ts(97,3): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(114,1): error TS2582: Cannot find name 'describe'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(115,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(120,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(122,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(123,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(124,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(128,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(131,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(132,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(133,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(136,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(137,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(142,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(144,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(148,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(155,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(156,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(170,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(175,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(176,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(177,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(180,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(183,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(186,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(191,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(210,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(212,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(213,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(214,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(220,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(224,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(225,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(226,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(227,15): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(232,11): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(236,11): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(243,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(244,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(245,15): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(250,11): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(254,11): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(263,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(267,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(269,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(270,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(271,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(277,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(295,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(297,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(298,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(299,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(314,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(333,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(335,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(336,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(368,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(390,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(392,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(393,7): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(397,3): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+[2] src/tests/chartProcessor.test.ts(411,5): error TS2304: Cannot find name 'expect'.
+[2] src/tests/chartProcessor.test.ts(413,5): error TS2304: Cannot find name 'expect'.
+[2] 
+[2] 6:23:00 PM - Found 166 errors. Watching for file changes.
+[5] (node:13869) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[5] (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-mysql      │ (node:14136) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-mysql      │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-csv        │ (node:14122) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-csv        │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-sqlite     │ (node:14204) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-sqlite     │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-mongo      │ (node:14132) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-mongo      │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-oracle     │ (node:14138) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-oracle     │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-xml        │ (node:14205) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-xml        │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-redis      │ (node:14202) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-redis      │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-duckdb     │ (node:14126) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-duckdb     │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-dbf        │ (node:14125) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-dbf        │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-mssql      │ (node:14134) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-mssql      │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-excel      │ (node:14128) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-excel      │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-firebird   │ (node:14130) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-firebird   │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-mysql      │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-redis      │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-cassandra  │ $ webpack  --watch --config webpack-frontend.config
+[5] dbgate-plugin-csv        │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-duckdb     │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-dbf        │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-sqlite     │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-clickhouse │ $ webpack  --watch --config webpack-frontend.config
+[5] dbgate-plugin-mongo      │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-xml        │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-oracle     │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-postgres   │ (node:14139) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[5] dbgate-plugin-postgres   │ (Use `node --trace-deprecation ...` to show where the warning was created)
+[5] dbgate-plugin-excel      │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-mssql      │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-firebird   │ $ webpack --watch --config webpack-frontend.config
+[5] dbgate-plugin-postgres   │ $ webpack --watch --config webpack-frontend.config
+[1] src/filterTool.ts(5,39): error TS2307: Cannot find module 'dbgate-sqltree' or its corresponding type declarations.
+[1] src/parseFilter.ts(3,27): error TS2307: Cannot find module 'dbgate-sqltree' or its corresponding type declarations.
+[1] 
+[1] 6:23:56 PM - Found 2 errors. Watching for file changes.
+[5] dbgate-plugin-sqlite     │ asset frontend.js 14 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-sqlite     │ runtime modules 1.2 KiB 4 modules
+[5] dbgate-plugin-sqlite     │ cacheable modules 18.4 KiB
+[5] dbgate-plugin-sqlite     │   ./index.js 113 bytes [built] [code generated]
+[5] dbgate-plugin-sqlite     │   ./drivers.js 14 KiB [built] [code generated]
+[5] dbgate-plugin-sqlite     │   ./Dumper.js 1.24 KiB [built] [code generated]
+[5] dbgate-plugin-sqlite     │   ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-sqlite     │ 
+[5] dbgate-plugin-sqlite     │ WARNING in configuration
+[5] dbgate-plugin-sqlite     │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-sqlite     │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-sqlite     │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-sqlite     │ 
+[5] dbgate-plugin-sqlite     │ webpack 5.113.0 compiled with 1 warning in 4062 ms
+[5] dbgate-plugin-oracle     │ asset frontend.js 7.94 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-oracle     │ runtime modules 1.2 KiB 4 modules
+[5] dbgate-plugin-oracle     │ cacheable modules 13.1 KiB
+[5] dbgate-plugin-oracle     │   ./index.js 112 bytes [built] [code generated]
+[5] dbgate-plugin-oracle     │   ./driver.js 5.28 KiB [built] [code generated]
+[5] dbgate-plugin-oracle     │   ./Dumper.js 4.66 KiB [built] [code generated]
+[5] dbgate-plugin-oracle     │   ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-oracle     │ 
+[5] dbgate-plugin-oracle     │ WARNING in configuration
+[5] dbgate-plugin-oracle     │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-oracle     │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-oracle     │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-oracle     │ 
+[5] dbgate-plugin-oracle     │ webpack 5.113.0 compiled with 1 warning in 4069 ms
+[5] dbgate-plugin-xml        │ asset frontend.js 1 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-xml        │ runtime modules 958 bytes 3 modules
+[5] dbgate-plugin-xml        │ ./index.js 1.23 KiB [built] [code generated]
+[5] dbgate-plugin-xml        │ 
+[5] dbgate-plugin-xml        │ WARNING in configuration
+[5] dbgate-plugin-xml        │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-xml        │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-xml        │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-xml        │ 
+[5] dbgate-plugin-xml        │ webpack 5.113.0 compiled with 1 warning in 3320 ms
+[5] dbgate-plugin-excel      │ asset frontend.js 1.41 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-excel      │ runtime modules 958 bytes 3 modules
+[5] dbgate-plugin-excel      │ ./index.js 1.94 KiB [built] [code generated]
+[5] dbgate-plugin-excel      │ 
+[5] dbgate-plugin-excel      │ WARNING in configuration
+[5] dbgate-plugin-excel      │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-excel      │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-excel      │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-excel      │ 
+[5] dbgate-plugin-excel      │ webpack 5.113.0 compiled with 1 warning in 3331 ms
+[5] dbgate-plugin-firebird   │ asset frontend.js 7.49 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-firebird   │ runtime modules 1.2 KiB 4 modules
+[5] dbgate-plugin-firebird   │ cacheable modules 9.58 KiB
+[5] dbgate-plugin-firebird   │   ./index.js 114 bytes [built] [code generated]
+[5] dbgate-plugin-firebird   │   ./driver.js 4.36 KiB [built] [code generated]
+[5] dbgate-plugin-firebird   │   ./Dumper.js 2.1 KiB [built] [code generated]
+[5] dbgate-plugin-firebird   │   ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-firebird   │ 
+[5] dbgate-plugin-firebird   │ WARNING in configuration
+[5] dbgate-plugin-firebird   │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-firebird   │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-firebird   │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-firebird   │ 
+[5] dbgate-plugin-firebird   │ webpack 5.113.0 compiled with 1 warning in 4837 ms
+[5] dbgate-plugin-redis      │ asset frontend.js 9.97 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-redis      │ runtime modules 1.41 KiB 5 modules
+[5] dbgate-plugin-redis      │ cacheable modules 12.6 KiB
+[5] dbgate-plugin-redis      │   ./index.js 111 bytes [built] [code generated]
+[5] dbgate-plugin-redis      │   ./driver.js 9.35 KiB [built] [code generated]
+[5] dbgate-plugin-redis      │   ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-redis      │   ./Dumper.js 124 bytes [built] [code generated]
+[5] dbgate-plugin-redis      │ 
+[5] dbgate-plugin-redis      │ WARNING in configuration
+[5] dbgate-plugin-redis      │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-redis      │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-redis      │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-redis      │ 
+[5] dbgate-plugin-redis      │ webpack 5.113.0 compiled with 1 warning in 4810 ms
+[5] dbgate-plugin-csv        │ asset frontend.js 2.28 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-csv        │ runtime modules 958 bytes 3 modules
+[5] dbgate-plugin-csv        │ ./index.js 3.21 KiB [built] [code generated]
+[5] dbgate-plugin-csv        │ 
+[5] dbgate-plugin-csv        │ WARNING in configuration
+[5] dbgate-plugin-csv        │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-csv        │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-csv        │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-csv        │ 
+[5] dbgate-plugin-csv        │ webpack 5.113.0 compiled with 1 warning in 9158 ms
+[5] dbgate-plugin-dbf        │ asset frontend.js 708 bytes [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-dbf        │ runtime modules 958 bytes 3 modules
+[5] dbgate-plugin-dbf        │ ./index.js 530 bytes [built] [code generated]
+[5] dbgate-plugin-dbf        │ 
+[5] dbgate-plugin-dbf        │ WARNING in configuration
+[5] dbgate-plugin-dbf        │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-dbf        │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-dbf        │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-dbf        │ 
+[5] dbgate-plugin-dbf        │ webpack 5.113.0 compiled with 1 warning in 5613 ms
+[5] dbgate-plugin-mysql      │ asset frontend.js 23.4 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-mysql      │ runtime modules 1.2 KiB 4 modules
+[5] dbgate-plugin-mysql      │ cacheable modules 35.2 KiB
+[5] dbgate-plugin-mysql      │   modules by path ./*.js 31.7 KiB
+[5] dbgate-plugin-mysql      │     ./index.js 103 bytes [built] [code generated]
+[5] dbgate-plugin-mysql      │     ./drivers.js 25.5 KiB [built] [code generated]
+[5] dbgate-plugin-mysql      │     ./Dumper.js 6.19 KiB [built] [code generated]
+[5] dbgate-plugin-mysql      │   modules by path ../../../../node_modules/.pnpm/ 3.49 KiB
+[5] dbgate-plugin-mysql      │     ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-mysql      │     ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isArray.js 488 bytes [built] [code generated]
+[5] dbgate-plugin-mysql      │ 
+[5] dbgate-plugin-mysql      │ WARNING in configuration
+[5] dbgate-plugin-mysql      │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-mysql      │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-mysql      │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-mysql      │ 
+[5] dbgate-plugin-mysql      │ webpack 5.113.0 compiled with 1 warning in 9166 ms
+[5] dbgate-plugin-clickhouse │ assets by status 21.6 KiB [cached] 1 asset
+[5] dbgate-plugin-clickhouse │ runtime modules 1.53 KiB 6 modules
+[5] dbgate-plugin-clickhouse │ modules by path ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/*.js 69.3 KiB
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/cl...(truncated) 1.02 KiB [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseClone.js 5.48 KiB [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_Stack.js 734 bytes [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js 733 bytes [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_arrayEach.js 537 bytes [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_assignValue.js 899 bytes [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseAssign.js 470 bytes [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/keys.js 884 bytes [built] [code generated]
+[5] dbgate-plugin-clickhouse │   + 100 modules
+[5] dbgate-plugin-clickhouse │ modules by path ./*.js 7.4 KiB
+[5] dbgate-plugin-clickhouse │   ./index.js 116 bytes [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ./driver.js 5.59 KiB [built] [code generated]
+[5] dbgate-plugin-clickhouse │   ./Dumper.js 1.7 KiB [built] [code generated]
+[5] dbgate-plugin-clickhouse │ 
+[5] dbgate-plugin-clickhouse │ WARNING in configuration
+[5] dbgate-plugin-clickhouse │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-clickhouse │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-clickhouse │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-clickhouse │ 
+[5] dbgate-plugin-clickhouse │ ERROR in ./driver.js 3:33-77
+[5] dbgate-plugin-clickhouse │ Module not found: Error: Can't resolve 'dbgate-query-splitter/lib/options' in '/mnt/c/src/dbgate/plugins/dbgate-plugin-clickhouse/src/frontend'
+[5] dbgate-plugin-clickhouse │ resolve 'dbgate-query-splitter/lib/options' in '/mnt/c/src/dbgate/plugins/dbgate-plugin-clickhouse/src/frontend'
+[5] dbgate-plugin-clickhouse │   Parsed request is a module
+[5] dbgate-plugin-clickhouse │   using description file: /mnt/c/src/dbgate/plugins/dbgate-plugin-clickhouse/package.json (relative path: ./src/frontend)
+[5] dbgate-plugin-clickhouse │     Field 'browser' doesn't contain a valid alias configuration
+[5] dbgate-plugin-clickhouse │     resolve as module
+[5] dbgate-plugin-clickhouse │       /mnt/c/src/dbgate/plugins/dbgate-plugin-clickhouse/src/frontend/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-clickhouse │       /mnt/c/src/dbgate/plugins/dbgate-plugin-clickhouse/src/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-clickhouse │       looking for modules in /mnt/c/src/dbgate/plugins/dbgate-plugin-clickhouse/node_modules
+[5] dbgate-plugin-clickhouse │         /mnt/c/src/dbgate/plugins/dbgate-plugin-clickhouse/node_modules/dbgate-query-splitter doesn't exist
+[5] dbgate-plugin-clickhouse │       /mnt/c/src/dbgate/plugins/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-clickhouse │       looking for modules in /mnt/c/src/dbgate/node_modules
+[5] dbgate-plugin-clickhouse │         /mnt/c/src/dbgate/node_modules/dbgate-query-splitter doesn't exist
+[5] dbgate-plugin-clickhouse │       /mnt/c/src/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-clickhouse │       /mnt/c/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-clickhouse │       /mnt/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-clickhouse │       /node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-clickhouse │  @ ./index.js 1:0-30 5:12-18
+[5] dbgate-plugin-clickhouse │ 
+[5] dbgate-plugin-clickhouse │ webpack 5.113.0 compiled with 1 error and 1 warning in 8946 ms
+[5] dbgate-plugin-mongo      │ asset frontend.js 99.2 KiB [compared for emit] [minimized] (name: app) 1 related asset
+[5] dbgate-plugin-mongo      │ runtime modules 1.53 KiB 6 modules
+[5] dbgate-plugin-mongo      │ modules by path ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/*.js 623 KiB
+[5] dbgate-plugin-mongo      │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/pickBy.js 1.01 KiB [built] [code generated]
+[5] dbgate-plugin-mongo      │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/fromPairs.js 666 bytes [built] [code generated]
+[5] dbgate-plugin-mongo      │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/lodash.js 533 KiB [built] [code generated]
+[5] dbgate-plugin-mongo      │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/zipObject.js 664 bytes [built] [code generated]
+[5] dbgate-plugin-mongo      │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_base...(truncated) 625 bytes [built] [code generated]
+[5] dbgate-plugin-mongo      │   + 125 modules
+[5] dbgate-plugin-mongo      │ modules by path ./*.js 15.8 KiB
+[5] dbgate-plugin-mongo      │   ./index.js 321 bytes [built] [code generated]
+[5] dbgate-plugin-mongo      │   ./drivers.js 7.58 KiB [built] [code generated]
+[5] dbgate-plugin-mongo      │   ./profilerFunctions.js 2.54 KiB [built] [code generated]
+[5] dbgate-plugin-mongo      │   ./convertToMongoCondition.js 5.25 KiB [built] [code generated]
+[5] dbgate-plugin-mongo      │   ./Dumper.js 123 bytes [built] [code generated]
+[5] dbgate-plugin-mongo      │ ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-mongo      │ 
+[5] dbgate-plugin-mongo      │ WARNING in configuration
+[5] dbgate-plugin-mongo      │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-mongo      │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-mongo      │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-mongo      │ 
+[5] dbgate-plugin-mongo      │ webpack 5.113.0 compiled with 1 warning in 15120 ms
+[5] dbgate-plugin-mssql      │ asset frontend.js 25.9 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-mssql      │ runtime modules 1.2 KiB 4 modules
+[5] dbgate-plugin-mssql      │ cacheable modules 33.4 KiB
+[5] dbgate-plugin-mssql      │   ./index.js 73 bytes [built] [code generated]
+[5] dbgate-plugin-mssql      │   ./driver.js 19.4 KiB [built] [code generated]
+[5] dbgate-plugin-mssql      │   ./MsSqlDumper.js 10.9 KiB [built] [code generated]
+[5] dbgate-plugin-mssql      │   ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-mssql      │ 
+[5] dbgate-plugin-mssql      │ WARNING in configuration
+[5] dbgate-plugin-mssql      │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-mssql      │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-mssql      │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-mssql      │ 
+[5] dbgate-plugin-mssql      │ webpack 5.113.0 compiled with 1 warning in 7081 ms
+[5] dbgate-plugin-cassandra  │ assets by status 29 KiB [cached] 1 asset
+[5] dbgate-plugin-cassandra  │ runtime modules 1.53 KiB 6 modules
+[5] dbgate-plugin-cassandra  │ modules by path ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/*.js 69.3 KiB
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/cl...(truncated) 1.02 KiB [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseClone.js 5.48 KiB [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_Stack.js 734 bytes [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js 733 bytes [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_arrayEach.js 537 bytes [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_assignValue.js 899 bytes [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseAssign.js 470 bytes [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/keys.js 884 bytes [built] [code generated]
+[5] dbgate-plugin-cassandra  │   + 100 modules
+[5] dbgate-plugin-cassandra  │ modules by path ./*.js 14.4 KiB
+[5] dbgate-plugin-cassandra  │   ./index.js 115 bytes [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ./driver.js 12.4 KiB [built] [code generated]
+[5] dbgate-plugin-cassandra  │   ./Dumper.js 1.9 KiB [built] [code generated]
+[5] dbgate-plugin-cassandra  │ 
+[5] dbgate-plugin-cassandra  │ WARNING in configuration
+[5] dbgate-plugin-cassandra  │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-cassandra  │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-cassandra  │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-cassandra  │ 
+[5] dbgate-plugin-cassandra  │ ERROR in ./driver.js 3:33-77
+[5] dbgate-plugin-cassandra  │ Module not found: Error: Can't resolve 'dbgate-query-splitter/lib/options' in '/mnt/c/src/dbgate/plugins/dbgate-plugin-cassandra/src/frontend'
+[5] dbgate-plugin-cassandra  │ resolve 'dbgate-query-splitter/lib/options' in '/mnt/c/src/dbgate/plugins/dbgate-plugin-cassandra/src/frontend'
+[5] dbgate-plugin-cassandra  │   Parsed request is a module
+[5] dbgate-plugin-cassandra  │   using description file: /mnt/c/src/dbgate/plugins/dbgate-plugin-cassandra/package.json (relative path: ./src/frontend)
+[5] dbgate-plugin-cassandra  │     Field 'browser' doesn't contain a valid alias configuration
+[5] dbgate-plugin-cassandra  │     resolve as module
+[5] dbgate-plugin-cassandra  │       /mnt/c/src/dbgate/plugins/dbgate-plugin-cassandra/src/frontend/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-cassandra  │       /mnt/c/src/dbgate/plugins/dbgate-plugin-cassandra/src/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-cassandra  │       looking for modules in /mnt/c/src/dbgate/plugins/dbgate-plugin-cassandra/node_modules
+[5] dbgate-plugin-cassandra  │         /mnt/c/src/dbgate/plugins/dbgate-plugin-cassandra/node_modules/dbgate-query-splitter doesn't exist
+[5] dbgate-plugin-cassandra  │       /mnt/c/src/dbgate/plugins/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-cassandra  │       looking for modules in /mnt/c/src/dbgate/node_modules
+[5] dbgate-plugin-cassandra  │         /mnt/c/src/dbgate/node_modules/dbgate-query-splitter doesn't exist
+[5] dbgate-plugin-cassandra  │       /mnt/c/src/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-cassandra  │       /mnt/c/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-cassandra  │       /mnt/node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-cassandra  │       /node_modules doesn't exist or is not a directory
+[5] dbgate-plugin-cassandra  │  @ ./index.js 1:0-30 5:12-18
+[5] dbgate-plugin-cassandra  │ 
+[5] dbgate-plugin-cassandra  │ webpack 5.113.0 compiled with 1 error and 1 warning in 7752 ms
+[5] dbgate-plugin-postgres   │ asset frontend.js 23.5 KiB [compared for emit] [minimized] (name: app)
+[5] dbgate-plugin-postgres   │ runtime modules 1.2 KiB 4 modules
+[5] dbgate-plugin-postgres   │ cacheable modules 32.6 KiB
+[5] dbgate-plugin-postgres   │   ./index.js 106 bytes [built] [code generated]
+[5] dbgate-plugin-postgres   │   ./drivers.js 23.8 KiB [built] [code generated]
+[5] dbgate-plugin-postgres   │   ./Dumper.js 5.63 KiB [built] [code generated]
+[5] dbgate-plugin-postgres   │   ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-postgres   │ 
+[5] dbgate-plugin-postgres   │ WARNING in configuration
+[5] dbgate-plugin-postgres   │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-postgres   │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-postgres   │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-postgres   │ 
+[5] dbgate-plugin-postgres   │ webpack 5.113.0 compiled with 1 warning in 4376 ms
+[5] dbgate-plugin-duckdb     │ asset frontend.js 272 KiB [compared for emit] [minimized] [big] (name: app) 1 related asset
+[5] dbgate-plugin-duckdb     │ orphan modules 20.3 KiB [orphan] 19 modules
+[5] dbgate-plugin-duckdb     │ runtime modules 1.53 KiB 6 modules
+[5] dbgate-plugin-duckdb     │ modules by path ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/*.js 725 KiB 246 modules
+[5] dbgate-plugin-duckdb     │ modules by path ../../../../node_modules/.pnpm/dbgate-tools@7.3.7_supports-color@10.2.2/node_mod...(truncated) 280 KiB
+[5] dbgate-plugin-duckdb     │   ../../../../node_modules/.pnpm/dbgate-tools@7.3.7_supports-color@10.2.2/node_mod...(truncated) 2.38 KiB [built] [code generated]
+[5] dbgate-plugin-duckdb     │   + 33 modules
+[5] dbgate-plugin-duckdb     │ modules by path ../../../../node_modules/.pnpm/dbgate-sqltree@7.3.7/node_modules/dbgate-sq...(truncated) 25.6 KiB 9 modules
+[5] dbgate-plugin-duckdb     │ modules by path ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 28.1 KiB
+[5] dbgate-plugin-duckdb     │   ../../../../node_modules/.pnpm/dbgate-query-splitter@4.12.0/node_modules/dbgate-...(truncated) 3.01 KiB [built] [code generated]
+[5] dbgate-plugin-duckdb     │   + 3 modules
+[5] dbgate-plugin-duckdb     │ modules by path ./*.js 3.48 KiB
+[5] dbgate-plugin-duckdb     │   ./index.js 112 bytes [built] [code generated]
+[5] dbgate-plugin-duckdb     │   + 2 modules
+[5] dbgate-plugin-duckdb     │ + 4 modules
+[5] dbgate-plugin-duckdb     │ 
+[5] dbgate-plugin-duckdb     │ WARNING in configuration
+[5] dbgate-plugin-duckdb     │ The 'mode' option has not been set, webpack will fallback to 'production' for this value.
+[5] dbgate-plugin-duckdb     │ Set 'mode' option to 'development' or 'production' to enable defaults for each environment.
+[5] dbgate-plugin-duckdb     │ You can also set it to 'none' to disable any default behavior. Learn more: https://webpack.js.org/configuration/mode/
+[5] dbgate-plugin-duckdb     │ 
+[5] dbgate-plugin-duckdb     │ WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+[5] dbgate-plugin-duckdb     │ This can impact web performance.
+[5] dbgate-plugin-duckdb     │ Assets: 
+[5] dbgate-plugin-duckdb     │   frontend.js (272 KiB)
+[5] dbgate-plugin-duckdb     │     Largest modules: ../../../../node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/lodash.js (533 KiB), ../../../../node_modules/.pnpm/dbgate-tools@7.3.7_supports-color@10.2.2/node_modules/dbgate-tools/lib/stringTools.js (35.8 KiB), ../../../../node_modules/.pnpm/dbgate-tools@7.3.7_supports-color@10.2.2/node_modules/dbgate-tools/lib/diffTools.js (34.2 KiB)
+[5] dbgate-plugin-duckdb     │ 
+[5] dbgate-plugin-duckdb     │ WARNING in entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+[5] dbgate-plugin-duckdb     │ Entrypoints:
+[5] dbgate-plugin-duckdb     │   app (272 KiB)
+[5] dbgate-plugin-duckdb     │       frontend.js
+[5] dbgate-plugin-duckdb     │ 
+[5] dbgate-plugin-duckdb     │ WARNING in webpack performance recommendations: 
+[5] dbgate-plugin-duckdb     │ You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
+[5] dbgate-plugin-duckdb     │ For more info visit https://webpack.js.org/guides/code-splitting/
+[5] dbgate-plugin-duckdb     │ 
+[5] dbgate-plugin-duckdb     │ webpack 5.113.0 compiled with 4 warnings in 9200 ms

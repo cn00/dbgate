@@ -1,0 +1,362 @@
+yarn run v1.22.22
+$ yarn workspace dbgate-web dev
+(node:13647) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+warning package.json: No license field
+$ yarn build:index && node build-tailwind.js && cross-env API_URL=http://localhost:3000 rolldown -c rolldown.config.mjs -w
+warning package.json: No license field
+$ node build-index.js
+Tailwind CSS built successfully
+✔ Rebuilt public/build/query-parser-worker.js in 345.00 ms.
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) Unused CSS selector ".wrap"
+(svelte plugin) A11y: <div> with contextmenu handler must have an ARIA role
+(svelte plugin) A11y: <a> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with mouseup, dragstart, dragenter, drop, dragend handlers must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click, mousedown, mouseup, dblclick, dragstart, dragenter, drop, dragend handlers must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with dblclick handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click, mousedown handlers must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click, mouseenter, mouseleave handlers must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with drop handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with mousedown, click, dragstart, dragend handlers must have an ARIA role
+(svelte plugin) A11y: Non-interactive element <table> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) Unused CSS selector "td.clickable"
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click, mouseup, mousedown, mousedown, dblclick, dragstart, dragstart, dragenter, dragend, drop handlers must have an ARIA role
+(svelte plugin) Unused CSS selector ".button-container"
+(svelte plugin) Unused CSS selector ".action-separator"
+(svelte plugin) Unused CSS selector ".editor-wrap"
+(svelte plugin) Unused CSS selector "table.disableFocusOutline:focus"
+(svelte plugin) Unused CSS selector "table.selectable"
+(svelte plugin) Unused CSS selector "tbody tr.selected"
+(svelte plugin) Unused CSS selector "table:focus tbody tr.selected"
+(svelte plugin) Unused CSS selector "td.isHighlighted"
+(svelte plugin) Unused CSS selector "td.clickable"
+(svelte plugin) Unused CSS selector "h2"
+(svelte plugin) Unused CSS selector "p"
+(svelte plugin) Unused CSS selector "ul"
+(svelte plugin) Unused CSS selector "li"
+(svelte plugin) Unused CSS selector "li:before"
+(svelte plugin) Unused CSS selector ".center"
+(svelte plugin) A11y: <div> with click, mousemove handlers must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <a> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click, drop handlers must have an ARIA role
+(svelte plugin) A11y: <div> with drop handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) Unused CSS selector ".ai-assistant-panel"
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) Unused CSS selector ".info"
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) Unused CSS selector ".info"
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: Non-interactive element <table> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) Unused CSS selector ":global(.data-grid-focused) .active-header-cell"
+(svelte plugin) A11y: <div> with dragover, drop, mousedown handlers must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: Non-interactive element <table> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) Unused CSS selector ".body"
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with keydown handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with mouseover, click handlers must have an ARIA role
+(svelte plugin) A11y: <div> with mouseover, click handlers must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with mousedown handler must have an ARIA role
+(svelte plugin) A11y: <div> with dragstart, dragend, dragover, drop handlers must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) Unused CSS selector "td.header"
+(svelte plugin) A11y: Non-interactive element <table> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with keydown handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with click, click, mousedown, mousemove, mouseup handlers must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: Non-interactive element <label> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) Unused CSS selector ".schema-select"
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: Non-interactive element <ul> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) A11y: Non-interactive element <label> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: <span> with mousedown handler must have an ARIA role
+(svelte plugin) A11y: <div> with dragstart, dragend, dragover, drop, mousedown handlers must have an ARIA role
+(svelte plugin) A11y: <span> with click handler must have an ARIA role
+(svelte plugin) A11y: Non-interactive element <pre> should not be assigned mouse or keyboard event listeners.
+(svelte plugin) Unused CSS selector ".form-margin"
+(svelte plugin) Unused CSS selector ".flex-wrap"
+(svelte plugin) A11y: <div> with click, mousedown, mouseup handlers must have an ARIA role
+(svelte plugin) A11y: <div> with click, mousedown, mouseup handlers must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+(svelte plugin) A11y: <div> with keydown handler must have an ARIA role
+(svelte plugin) A11y: <div> with click handler must have an ARIA role
+[1m[32mLiveReload enabled on port 35730[39m[22m
+(node:14036) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+src/utility/localStorageGarbageCollector.js (2:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/utility/localStorageGarbageCollector.js
+   ╭─[ src/utility/localStorageGarbageCollector.js:2:20 ]
+   │
+ 2 │ import moment from 'moment';
+   │                    ────┬───  
+   │                        ╰───── Module not found, treating it as an external dependency
+───╯
+
+src/plugins/PluginsProvider.svelte (114:19) [EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.
+     ╭─[ src/plugins/PluginsProvider.svelte:114:20 ]
+     │
+ 114 │           const module = eval(`${resp}; plugin`);
+     │                          ──┬─  
+     │                            ╰─── Use of direct `eval` here.
+     │ 
+     │ Help: Consider using indirect eval. For more information, check the documentation: https://rolldown.rs/guide/troubleshooting#avoiding-direct-eval
+─────╯
+
+src/modals/AboutModal.svelte (36:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/modals/AboutModal.svelte
+    ╭─[ src/modals/AboutModal.svelte:36:20 ]
+    │
+ 36 │ import moment from 'moment';
+    │                    ────┬───  
+    │                        ╰───── Module not found, treating it as an external dependency
+────╯
+
+src/widgets/StatusBar.svelte (39:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/widgets/StatusBar.svelte
+    ╭─[ src/widgets/StatusBar.svelte:39:20 ]
+    │
+ 39 │ import moment from 'moment';
+    │                    ────┬───  
+    │                        ╰───── Module not found, treating it as an external dependency
+────╯
+
+src/elements/TableControl.svelte (57:44) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/elements/TableControl.svelte
+    ╭─[ src/elements/TableControl.svelte:57:45 ]
+    │
+ 57 │ import { compileCompoudEvalCondition } from 'dbgate-filterparser';
+    │                                             ──────────┬──────────  
+    │                                                       ╰──────────── Module not found, treating it as an external dependency
+────╯
+
+../../node_modules/.pnpm/dbgate-datalib@7.3.7_supports-color@10.2.2/node_modules/dbgate-datalib/lib/runMacro.js (38:15) [EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.
+    ╭─[ ../../node_modules/.pnpm/dbgate-datalib@7.3.7_supports-color@10.2.2/node_modules/dbgate-datalib/lib/runMacro.js:38:16 ]
+    │
+ 38 │         func = eval(getMacroFunction[macro.type](macro.code));
+    │                ──┬─  
+    │                  ╰─── Use of direct `eval` here.
+    │ 
+    │ Help: Consider using indirect eval. For more information, check the documentation: https://rolldown.rs/guide/troubleshooting#avoiding-direct-eval
+────╯
+
+src/tabs/ImportExportTab.svelte (39:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/tabs/ImportExportTab.svelte
+    ╭─[ src/tabs/ImportExportTab.svelte:39:20 ]
+    │
+ 39 │ import moment from 'moment';
+    │                    ────┬───  
+    │                        ╰───── Module not found, treating it as an external dependency
+────╯
+
+src/tabs/PluginTab.svelte (32:32) [UNRESOLVED_IMPORT] Could not resolve 'compare-versions' in src/tabs/PluginTab.svelte
+    ╭─[ src/tabs/PluginTab.svelte:32:33 ]
+    │
+ 32 │ import { compareVersions } from 'compare-versions';
+    │                                 ─────────┬────────  
+    │                                          ╰────────── Module not found, treating it as an external dependency
+────╯
+
+src/datagrid/DataFilterControl.svelte (36:51) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/datagrid/DataFilterControl.svelte
+    ╭─[ src/datagrid/DataFilterControl.svelte:36:52 ]
+    │
+ 36 │ import { createMultiLineFilter, parseFilter } from 'dbgate-filterparser';
+    │                                                    ──────────┬──────────  
+    │                                                              ╰──────────── Module not found, treating it as an external dependency
+────╯
+
+src/impexp/createImpExpScript.ts (2:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/impexp/createImpExpScript.ts
+   ╭─[ src/impexp/createImpExpScript.ts:2:20 ]
+   │
+ 2 │ import moment from 'moment';
+   │                    ────┬───  
+   │                        ╰───── Module not found, treating it as an external dependency
+───╯
+
+src/datagrid/TableDataGrid.svelte (41:41) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/datagrid/TableDataGrid.svelte
+    ╭─[ src/datagrid/TableDataGrid.svelte:41:42 ]
+    │
+ 41 │ import { getFilterValueExpression } from 'dbgate-filterparser';
+    │                                          ──────────┬──────────  
+    │                                                    ╰──────────── Module not found, treating it as an external dependency
+────╯
+
+src/datagrid/CollectionDataGridCore.svelte (23:28) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/datagrid/CollectionDataGridCore.svelte
+    ╭─[ src/datagrid/CollectionDataGridCore.svelte:23:29 ]
+    │
+ 23 │ import { parseFilter } from 'dbgate-filterparser';
+    │                             ──────────┬──────────  
+    │                                       ╰──────────── Module not found, treating it as an external dependency
+────╯
+
+src/appobj/ClosedTabAppObject.svelte (36:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/appobj/ClosedTabAppObject.svelte
+    ╭─[ src/appobj/ClosedTabAppObject.svelte:36:20 ]
+    │
+ 36 │ import moment from 'moment';
+    │                    ────┬───  
+    │                        ╰───── Module not found, treating it as an external dependency
+────╯
+
+src/datagrid/DataGridCore.svelte (67:41) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/datagrid/DataGridCore.svelte
+    ╭─[ src/datagrid/DataGridCore.svelte:67:42 ]
+    │
+ 67 │ import { getFilterValueExpression } from 'dbgate-filterparser';
+    │                                          ──────────┬──────────  
+    │                                                    ╰──────────── Module not found, treating it as an external dependency
+────╯
+
+src/impexp/SourceTargetConfig.svelte (34:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/impexp/SourceTargetConfig.svelte
+    ╭─[ src/impexp/SourceTargetConfig.svelte:34:20 ]
+    │
+ 34 │ import moment from 'moment';
+    │                    ────┬───  
+    │                        ╰───── Module not found, treating it as an external dependency
+────╯
+
+src/formview/openReferenceForm.ts (1:41) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/formview/openReferenceForm.ts
+   ╭─[ src/formview/openReferenceForm.ts:1:42 ]
+   │
+ 1 │ import { getFilterValueExpression } from 'dbgate-filterparser';
+   │                                          ──────────┬──────────  
+   │                                                    ╰──────────── Module not found, treating it as an external dependency
+───╯
+
+src/modals/EditCellDataModal.svelte (36:23) [UNRESOLVED_IMPORT] Could not resolve 'buffer' in src/modals/EditCellDataModal.svelte
+    ╭─[ src/modals/EditCellDataModal.svelte:36:24 ]
+    │
+ 36 │ import { Buffer } from 'buffer';
+    │                        ────┬───  
+    │                            ╰───── Module not found, treating it as an external dependency
+────╯
+
+src/query/MessageViewRow.svelte (32:19) [UNRESOLVED_IMPORT] Could not resolve 'moment' in src/query/MessageViewRow.svelte
+    ╭─[ src/query/MessageViewRow.svelte:32:20 ]
+    │
+ 32 │ import moment from 'moment';
+    │                    ────┬───  
+    │                        ╰───── Module not found, treating it as an external dependency
+────╯
+
+src/formview/FormView.svelte (51:41) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/formview/FormView.svelte
+    ╭─[ src/formview/FormView.svelte:51:42 ]
+    │
+ 51 │ import { getFilterValueExpression } from 'dbgate-filterparser';
+    │                                          ──────────┬──────────  
+    │                                                    ╰──────────── Module not found, treating it as an external dependency
+────╯
+
+src/designer/DesignerQueryDumper.ts (15:28) [UNRESOLVED_IMPORT] Could not resolve 'dbgate-filterparser' in src/designer/DesignerQueryDumper.ts
+    ╭─[ src/designer/DesignerQueryDumper.ts:15:29 ]
+    │
+ 15 │ import { parseFilter } from 'dbgate-filterparser';
+    │                             ──────────┬──────────  
+    │                                       ╰──────────── Module not found, treating it as an external dependency
+────╯
+
+[MISSING_GLOBAL_NAME] No name was provided for external module "moment" in "output.globals" – guessing "moment".
+
+[MISSING_GLOBAL_NAME] No name was provided for external module "dbgate-filterparser" in "output.globals" – guessing "dbgate_filterparser".
+
+[MISSING_GLOBAL_NAME] No name was provided for external module "buffer" in "output.globals" – guessing "buffer".
+
+[MISSING_GLOBAL_NAME] No name was provided for external module "compare-versions" in "output.globals" – guessing "compare_versions".
+
+✔ Rebuilt public/build in 139.97 s.
+waiting for changes...
+npm warn Unknown env config "version-commit-hooks". This will error in a future major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "version-tag-prefix". This will error in a future major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "version-git-message". This will error in a future major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "argv". This will error in a future major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "version-git-tag". This will error in a future major version of npm. See `npm help npmrc` for supported config options.
+npm notice run dbgate-web@7.0.0-alpha.1 start
+npm notice run sirv public --port 5001 --dev
+[H[2J
+  Your application is ready~! 🚀
+
+  ➡ Port 5001 is taken; using 15925 instead
+
+  - Local:      http://localhost:15925
+  - Network:    Add `--host` to expose
+
+ LOGS 
+
