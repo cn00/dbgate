@@ -1727,7 +1727,9 @@
     if (!cell) return;
     currentCell = cell;
     contextMenuHeaderColumn = getHeaderColumnFromCell(cell);
-    selectedCells = [cell];
+    if (!cellIsSelected(cell[0], cell[1], selectedCells)) {
+      selectedCells = [cell];
+    }
     if (autofillDragStartCell) {
       const currentRowNumber = currentCell[0];
       if (_.isNumber(currentRowNumber)) {
