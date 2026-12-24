@@ -67,12 +67,14 @@
 </WidgetColumnBarItem>
 
 <WidgetColumnBarItem
-  title={_t('widget.endpoints', { defaultMessage: 'Endpoints' })}
+  title={driver?.databaseEngineTypes?.includes('odata')
+    ? _t('widget.tablesViewsFunctions', { defaultMessage: 'Tables, views, functions' })
+    : _t('widget.endpoints', { defaultMessage: 'Endpoints' })}
   name="endpoints"
   skip={!(conid && (database || singleDatabase) && driver?.databaseEngineTypes?.includes('rest'))}
   positiveCondition={correctCloudStatus}
 >
-  <RestApiContentWidget {conid} />
+  <RestApiContentWidget {conid} isOData={!!driver?.databaseEngineTypes?.includes('odata')} server={$connection?.apiServerUrl1} />
 </WidgetColumnBarItem>
 
 <WidgetColumnBarItem

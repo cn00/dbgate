@@ -31,9 +31,109 @@ describe('REST API connections', () => {
   });
   it('REST OData test', () => {
     cy.contains('REST OData').click();
-    cy.contains('/Users').click();
-    cy.testid('ODataEndpointTab_execute').click();
+    cy.testid('RestApiContentWidget_entitySet_Users').click();
+    cy.testid('RestApiDataTab_container').should('be.visible');
     cy.contains('Henry');
     cy.themeshot('rest-odata-query');
+  });
+
+  it('shows OData entity sets as tables when API info has no parsed metadata', () => {
+    cy.intercept('POST', '**/rest-connections/get-api-info', {
+      categories: [
+        {
+          name: 'EntitySet',
+          endpoints: [
+            { method: 'GET', path: '/Users', summary: 'Users', parameters: [] },
+            { method: 'POST', path: '/Users', summary: 'Users', parameters: [] },
+          ],
+        },
+        { name: 'Metadata', endpoints: [{ method: 'GET', path: '/$metadata', parameters: [] }] },
+      ],
+      servers: [{ url: 'http://localhost:3000/odata/' }],
+    }).as('odataInfo');
+    cy.intercept('POST', '**/rest-connections/execute', {
+      status: 200,
+      data: `<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:DataServices><Schema Namespace="Test">
+          <EntityType Name="User"><Property Name="name" Type="Edm.String"/></EntityType>
+          <EntityContainer Name="Container"><EntitySet Name="Users" EntityType="Test.User"/></EntityContainer>
+        </Schema></edmx:DataServices>
+      </edmx:Edmx>`,
+    }).as('odataMetadata');
+
+    cy.contains('REST OData').click();
+    cy.wait('@odataInfo');
+    cy.testid('RestApiContentWidget_entitySet_Users').should('be.visible');
+    cy.testid('RestApiContentWidget_categories').should('not.exist');
+    cy.testid('RestApiContentWidget_expand_Users').click();
+    cy.wait('@odataMetadata').its('request.body.endpoint').should('eq', '/$metadata');
+    cy.testid('RestApiContentWidget_column_Users_name').should('contain.text', 'name');
+    cy.testid('RestApiContentWidget_search').type('missing');
+    cy.testid('RestApiContentWidget_entitySet_Users').should('not.exist');
+  });
+
+  it('uses the parsed EDMX returned with OData API info without fetching it again', () => {
+    cy.intercept('POST', '**/rest-connections/get-api-info', {
+      categories: [
+        {
+          name: 'EntitySet',
+          endpoints: [{ method: 'GET', path: '/Users', summary: 'Users', parameters: [] }],
+        },
+      ],
+      odataMetadata: {
+        entitySets: { Users: { name: 'Users', entityType: 'Test.User', navigationBindings: {} } },
+        entityTypes: {
+          'Test.User': {
+            typeName: 'User',
+            fullTypeName: 'Test.User',
+            keyProperties: ['id'],
+            stringProperties: ['name'],
+            navigationProperties: [],
+            properties: [
+              { name: 'id', type: 'Edm.Int32', nullable: false },
+              { name: 'name', type: 'Edm.String', nullable: true },
+            ],
+          },
+        },
+      },
+    }).as('odataInfo');
+    cy.intercept('POST', '**/rest-connections/execute').as('odataExecute');
+
+    cy.contains('REST OData').click();
+    cy.wait('@odataInfo');
+    cy.testid('RestApiContentWidget_expand_Users').click();
+    cy.testid('RestApiContentWidget_column_Users_id').should('contain.text', 'id');
+    cy.testid('RestApiContentWidget_column_Users_name').should('contain.text', 'name');
+    cy.get('@odataExecute.all').should('have.length', 0);
+  });
+
+  it('keeps the entity set search visible while the list scrolls', () => {
+    cy.intercept('POST', '**/rest-connections/get-api-info', {
+      categories: [
+        {
+          name: 'EntitySet',
+          endpoints: Array.from({ length: 100 }, (_, index) => ({
+            method: 'GET',
+            path: `/Table${index}`,
+            summary: `Table${index}`,
+            parameters: [],
+          })),
+        },
+      ],
+    }).as('odataInfo');
+
+    cy.contains('REST OData').click();
+    cy.wait('@odataInfo');
+    cy.testid('RestApiContentWidget_search').should('be.visible').then($search => {
+      const initialTop = $search[0].getBoundingClientRect().top;
+      cy.testid('RestApiContentWidget_entitySets')
+        .should($list => expect($list[0].scrollHeight).to.be.greaterThan($list[0].clientHeight))
+        .scrollTo('bottom')
+        .should($list => expect($list[0].scrollTop).to.be.greaterThan(0));
+      cy.testid('RestApiContentWidget_search').should($input => {
+        expect($input[0].getBoundingClientRect().top).to.be.closeTo(initialTop, 1);
+        expect($input).to.be.visible;
+      });
+    });
   });
 });
