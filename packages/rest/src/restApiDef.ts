@@ -35,6 +35,10 @@ export interface RestApiServer {
 export interface RestApiDefinition {
   categories: RestApiCategory[];
   servers?: RestApiServer[];
+  odataMetadata?: {
+    entityTypes: Record<string, any>;
+    entitySets: Record<string, any>;
+  } | null;
 }
 
 export interface RestApiAuthorization_None {

@@ -1,4 +1,35 @@
 const { analyseODataDefinition } = require('./oDataAdapter');
+const { parseODataMetadataDocument } = require('./oDataMetadataParser');
+
+test('maps EDMX entity properties into table column metadata', () => {
+  const metadataXml = `<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">
+  <edmx:DataServices>
+    <Schema Namespace="DuckDB" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="spm_account">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.Int64" Nullable="false"/>
+        <Property Name="account_name" Type="Edm.String" Nullable="true"/>
+        <Property Name="active" Type="Edm.Boolean" Nullable="true"/>
+      </EntityType>
+      <EntityContainer Name="Container">
+        <EntitySet Name="spm_account" EntityType="DuckDB.spm_account"/>
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>`;
+
+  const metadata = parseODataMetadataDocument(metadataXml);
+  const entityType = metadata.entityTypes['DuckDB.spm_account'];
+
+  expect(entityType.keyProperties).toEqual(['id']);
+  expect(entityType.stringProperties).toEqual(['account_name']);
+  expect(entityType.properties).toEqual([
+    { name: 'id', type: 'Edm.Int64', nullable: false },
+    { name: 'account_name', type: 'Edm.String', nullable: true },
+    { name: 'active', type: 'Edm.Boolean', nullable: true },
+  ]);
+});
 
 function findEndpoint(apiInfo, path, method = 'GET') {
   return apiInfo.categories

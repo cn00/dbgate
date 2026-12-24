@@ -23,6 +23,7 @@ async function loadConnection(driver, storedConnection, connectionMode) {
     const loadedWithDb = {
       ...loaded,
       database: storedConnection.database,
+      restAuth: storedConnection.restAuth ?? loaded.restAuth,
     };
 
     if (loaded.isReadOnly) {
@@ -185,14 +186,14 @@ function getRestAuthFromConnection(connection) {
   if (connection.authType == 'bearer') {
     return {
       type: 'bearer',
-      token: connection.authToken,
+      token: decryptPasswordString(connection.authToken),
     };
   }
   if (connection.authType == 'apikey') {
     return {
       type: 'apikey',
       header: connection.apiKeyHeader,
-      value: connection.apiKeyValue,
+      value: decryptPasswordString(connection.apiKeyValue),
     };
   }
   return null;

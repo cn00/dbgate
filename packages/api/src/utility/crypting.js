@@ -108,7 +108,7 @@ const passwordModeControlledFieldsToEncrypt = [
   'connectionDefinition',
   'httpProxyPassword',
 ];
-const fieldsToAlwaysEncrypt = ['cloudflareApiToken'];
+const fieldsToAlwaysEncrypt = ['cloudflareApiToken', 'authToken', 'apiKeyValue'];
 const fieldsToEncrypt = [...passwordModeControlledFieldsToEncrypt, ...fieldsToAlwaysEncrypt];
 const additionalFieldsToMask = [
   'accessToken',

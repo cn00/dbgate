@@ -295,7 +295,7 @@
 {/if}
 
 {#if driver?.showConnectionField('authToken', $values, showConnectionFieldArgs)}
-  <FormTextField
+  <FormPasswordField
     label={_t('connection.authToken', { defaultMessage: 'Auth token' })}
     name="authToken"
     data-testid="ConnectionDriverFields_authToken"

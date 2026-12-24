@@ -24,6 +24,11 @@ export interface ODataMetadataEntityType {
   fullTypeName: string;
   keyProperties: string[];
   stringProperties: string[];
+  properties: Array<{
+    name: string;
+    type: string;
+    nullable: boolean;
+  }>;
   navigationProperties: ODataMetadataNavigationProperty[];
 }
 
@@ -454,5 +459,6 @@ export function analyseODataDefinition(
       endpoints,
     })),
     servers,
+    odataMetadata: metadataDocument,
   };
 }

@@ -24,6 +24,7 @@
   export let changeSetStore = undefined;
   export let collapsedLeftColumnStore = undefined;
   export let jslid = undefined;
+  export let onLoadNextData = undefined;
 
   let model = null;
   let filteredRows = [];
@@ -125,6 +126,7 @@
     {...$$props}
     {grider}
     {display}
+    {onLoadNextData}
     {formatterFunction}
     {isLoadedAll}
     {loadedTime}

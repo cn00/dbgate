@@ -55,12 +55,87 @@ function compareValues(left, right, operator) {
   return false;
 }
 
+function hasMatchingOuterParentheses(text) {
+  let depth = 0;
+  let quote = null;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === "'" || char === '"') {
+      if (quote === char) quote = null;
+      else if (!quote) quote = char;
+      continue;
+    }
+    if (quote) continue;
+    if (char === '(') depth += 1;
+    if (char === ')') depth -= 1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+function splitLogicalExpression(text) {
+  let depth = 0;
+  let quote = null;
+  let andIndex = -1;
+  let orIndex = -1;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === "'" || char === '"') {
+      if (quote === char) quote = null;
+      else if (!quote) quote = char;
+      continue;
+    }
+    if (quote) continue;
+    if (char === '(') {
+      depth += 1;
+      continue;
+    }
+    if (char === ')') {
+      depth -= 1;
+      continue;
+    }
+    if (depth !== 0) continue;
+
+    const lowerRemainder = text.slice(index).toLowerCase();
+    if (/^and\b/i.test(lowerRemainder) && andIndex < 0) andIndex = index;
+    if (/^or\b/i.test(lowerRemainder) && orIndex < 0) orIndex = index;
+  }
+
+  const operatorIndex = andIndex >= 0 && (orIndex < 0 || andIndex < orIndex) ? andIndex : orIndex;
+  if (operatorIndex < 0) return { operator: null, parts: [text] };
+
+  const operator = /^\s*and\b/i.test(text.slice(operatorIndex)) ? 'and' : 'or';
+  const operatorLength = operator.length;
+  const left = text.slice(0, operatorIndex).trim();
+  const right = text.slice(operatorIndex + operatorLength).trim();
+  if (!left || !right) return { operator: null, parts: [text] };
+  return { operator, parts: [left, right] };
+}
+
 function buildFilterPredicate(filterExpression) {
   if (!filterExpression) {
     return () => true;
   }
 
-  const functionMatch = filterExpression.match(/^(contains|startswith|endswith)\((\w+),\s*(.+)\)$/i);
+  const text = String(filterExpression).trim();
+  if (text.startsWith('(') && text.endsWith(')')) {
+    const inner = text.slice(1, -1);
+    if (hasMatchingOuterParentheses(inner)) {
+      return buildFilterPredicate(inner);
+    }
+  }
+
+  const logicalParts = splitLogicalExpression(text);
+  if (logicalParts.operator) {
+    const predicates = logicalParts.parts.map(buildFilterPredicate);
+    if (logicalParts.operator === 'and') {
+      return (item) => predicates.every(predicate => predicate(item));
+    }
+    return (item) => predicates.some(predicate => predicate(item));
+  }
+
+  const functionMatch = text.match(/^(contains|startswith|endswith)\((\w+),\s*(.+)\)$/i);
   if (functionMatch) {
     const operator = functionMatch[1].toLowerCase();
     const fieldName = functionMatch[2];
@@ -76,7 +151,7 @@ function buildFilterPredicate(filterExpression) {
     };
   }
 
-  const binaryMatch = filterExpression.match(/^(\w+)\s+(eq|ne|gt|ge|lt|le)\s+(.+)$/i);
+  const binaryMatch = text.match(/^(\w+)\s+(eq|ne|gt|ge|lt|le)\s+(.+)$/i);
   if (binaryMatch) {
     const fieldName = binaryMatch[1];
     const operator = binaryMatch[2].toLowerCase();

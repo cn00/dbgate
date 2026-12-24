@@ -87,6 +87,7 @@ export function parseODataMetadataDocument(metadataXml: string): ODataMetadataDo
       const fullTypeName = namespace ? `${namespace}.${typeName}` : typeName;
       const keyProperties: string[] = [];
       const stringProperties: string[] = [];
+      const properties: Array<{ name: string; type: string; nullable: boolean }> = [];
       const navigationProperties: ODataMetadataNavigationProperty[] = [];
 
       for (const keyNode of extractXmlElements(entityTypeNode.innerXml, 'Key')) {
@@ -101,9 +102,13 @@ export function parseODataMetadataDocument(metadataXml: string): ODataMetadataDo
       for (const propertyNode of extractXmlElements(entityTypeNode.innerXml, 'Property')) {
         const propName = String(propertyNode.attributes.Name || '').trim();
         const propType = String(propertyNode.attributes.Type || '').trim();
-        if (propName && /^Edm\.String$/i.test(propType)) {
-          stringProperties.push(propName);
-        }
+        if (!propName) continue;
+        if (/^Edm\.String$/i.test(propType)) stringProperties.push(propName);
+        properties.push({
+          name: propName,
+          type: propType,
+          nullable: propertyNode.attributes.Nullable === undefined ? true : toBoolAttribute(propertyNode.attributes.Nullable),
+        });
       }
 
       for (const navNode of extractXmlElements(entityTypeNode.innerXml, 'NavigationProperty')) {
@@ -123,6 +128,7 @@ export function parseODataMetadataDocument(metadataXml: string): ODataMetadataDo
         fullTypeName,
         keyProperties,
         stringProperties,
+        properties,
         navigationProperties,
       };
     }
