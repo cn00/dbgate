@@ -4,7 +4,8 @@
 
 <script lang="ts">
   import { writable } from 'svelte/store';
-  import { createGridCache, createGridConfig, FreeTableGridDisplay } from 'dbgate-datalib';
+  import useGridConfig from '../utility/useGridConfig';
+  import { createGridCache, FreeTableGridDisplay } from 'dbgate-datalib';
   import { useConnectionInfo, useRestApiInfo } from '../utility/metadataLoaders';
   import { apiCall } from '../utility/api';
   import { getIntSettingsValue } from '../settings/settingsTools';
@@ -29,7 +30,7 @@
   let loadGeneration = 0;
   let nextLink: string | null = null;
   let allRowCount: number | null = null;
-  const config = writable(createGridConfig());
+  const config = useGridConfig(tabid);
   const cache = writable(createGridCache());
 
   $: connection = useConnectionInfo({ conid });
@@ -51,9 +52,6 @@
   $: structure = buildTableStructure(entitySet, entityType, rows);
   $: model = { structure, rows };
   $: display = new FreeTableGridDisplay(model, $config, config.update, $cache, cache.update, { filterable: true });
-  $: if ($config.hiddenColumns?.length > 0) {
-    config.update(cfg => ({ ...cfg, hiddenColumns: [] }));
-  }
   $: if (server && loadedKey !== `${conid}:${server}:${endpoint}`) {
     loadedKey = `${conid}:${server}:${endpoint}`;
     rows = [];
@@ -68,6 +66,8 @@
     disabledFilterColumns: $config?.disabledFilterColumns || [],
     disabledMultiColumnFilter: $config?.disabledMultiColumnFilter || false,
     sort: $config?.sort || [],
+    hiddenColumns: $config?.hiddenColumns || [],
+    addedColumns: $config?.addedColumns || [],
   });
   $: if (loadedKey && filterKey !== lastFilterKey) {
     lastFilterKey = filterKey;
@@ -261,6 +261,14 @@
       .join(',');
   }
 
+  function buildODataSelect(): string | null {
+    const selectedColumns = (structure?.columns || [])
+      .filter(column => !($config?.hiddenColumns || []).includes(column.columnName))
+      .map(column => column.columnName)
+      .filter(Boolean);
+    return selectedColumns.length > 0 ? selectedColumns.join(',') : null;
+  }
+
   function getResponseData(response: any) {
     if (response?.data !== undefined) return response.data;
     return response;
@@ -285,6 +293,7 @@
     const pageSize = getIntSettingsValue('dataGrid.pageSize', 100, 5, 50000);
     const odataFilter = buildODataFilter();
     const odataOrderBy = buildODataOrderBy();
+    const odataSelect = buildODataSelect();
     const skipUnsupported = isODataSkipUnsupported(server);
     const parameters: Record<string, any> = nextLink
       ? {
@@ -299,6 +308,7 @@
           };
     if (!nextLink && odataFilter) parameters['$filter'] = odataFilter;
     if (!nextLink && odataOrderBy) parameters['$orderby'] = odataOrderBy;
+    if (!nextLink && odataSelect) parameters['$select'] = odataSelect;
     if (!nextLink) parameters['$count'] = true;
 
     try {
@@ -341,6 +351,7 @@
     const pageSize = getIntSettingsValue('dataGrid.pageSize', 100, 5, 50000);
     const odataFilter = buildODataFilter();
     const odataOrderBy = buildODataOrderBy();
+    const odataSelect = buildODataSelect();
     const parameters: Record<string, any> = isODataSkipUnsupported(server)
       ? { '$maxPageSize': pageSize }
       : {
@@ -349,6 +360,7 @@
         };
     if (odataFilter) parameters['$filter'] = odataFilter;
     if (odataOrderBy) parameters['$orderby'] = odataOrderBy;
+    if (odataSelect) parameters['$select'] = odataSelect;
     parameters['$count'] = true;
 
     isLoading = true;

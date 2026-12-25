@@ -165,6 +165,44 @@ describe('REST API connections', () => {
       cy.contains('Rows: 74,752').should('be.visible');
     });
 
+    it('keeps hidden OData columns and sends only visible fields in select', () => {
+      cy.intercept('POST', '**/rest-connections/get-api-info', {
+        categories: [{
+          name: 'EntitySet',
+          endpoints: [{ method: 'GET', path: '/Incidents', summary: 'Incidents', parameters: [] }],
+        }],
+        odataMetadata: {
+          entitySets: { Incidents: { name: 'Incidents', entityType: 'Test.Incident', navigationBindings: {} } },
+          entityTypes: {
+            'Test.Incident': {
+              typeName: 'Incident',
+              fullTypeName: 'Test.Incident',
+              properties: [
+                { name: 'id', type: 'Edm.Guid', nullable: false },
+                { name: 'title', type: 'Edm.String', nullable: true },
+                { name: 'prioritycode', type: 'Edm.Int32', nullable: true },
+              ],
+            },
+          },
+        },
+      }).as('odataInfo');
+      cy.intercept('POST', '**/rest-connections/execute', {
+        status: 200,
+        data: { value: [{ id: '1', title: 'Test', prioritycode: 1 }] },
+      }).as('odataRows');
+
+      cy.contains('REST OData').click();
+      cy.wait('@odataInfo');
+      cy.testid('RestApiContentWidget_entitySet_Incidents').click();
+      cy.wait('@odataRows');
+      cy.testid('ColumnManagerRow_checkbox_prioritycode').click();
+      cy.wait('@odataRows').its('request.body.parameters.$select').should(
+        'eq',
+        'id,title'
+      );
+      cy.testid('ColumnManagerRow_checkbox_prioritycode').should('not.be.checked');
+    });
+
     it('converts DateTimeOffset day filters to an OData time range', () => {
       cy.intercept('POST', '**/rest-connections/get-api-info', {
         categories: [{
