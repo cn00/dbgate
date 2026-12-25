@@ -31,4 +31,21 @@ describe('REST Axios response serialization', () => {
       data: { value: [{ id: 1 }] },
     });
   });
+
+  test('formats OData service errors with status, code and message', () => {
+    expect(
+      restConnections.formatRestRequestError({
+        message: 'Request failed with status code 400',
+        response: {
+          status: 400,
+          data: {
+            error: {
+              code: '0x80060888',
+              message: 'Skip Clause is not supported in CRM',
+            },
+          },
+        },
+      })
+    ).toBe('DBGM-00000 HTTP 400 (0x80060888) Skip Clause is not supported in CRM');
+  });
 });

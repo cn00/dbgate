@@ -146,6 +146,18 @@ const ODATA_SYSTEM_QUERY_ALIASES: Record<string, string> = {
   format: '$format',
 };
 
+export function isODataSkipUnsupported(serviceUrl: string): boolean {
+  try {
+    const parsed = new URL(serviceUrl);
+    return (
+      /(^|\.)crm\d*\.dynamics\./i.test(parsed.hostname) ||
+      /\/api\/data\/v\d+(?:\.\d+)?\//i.test(parsed.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 function resolveODataQueryOptionKey(rawKey: string): string | null {
   const key = String(rawKey || '').trim();
   if (!key) return null;
@@ -192,6 +204,7 @@ function applyODataSystemQueryOptions(query: URLSearchParams, parameterValues: R
 
     const normalizedValue = normalizeODataQueryOptionValue(optionKey, rawValue);
     if (!hasValue(normalizedValue)) continue;
+    if (optionKey === '$skip' && normalizedValue === '0') continue;
 
     query.set(optionKey, String(normalizedValue));
   }
@@ -283,17 +296,31 @@ export async function executeODataApiEndpoint(
 
   const { pathOnly, queryString } = splitPathAndQuery(endpointDef.path);
   const metadataPath = pathOnly.replace(/\/+$/, '') === '/$metadata';
+  const skipUnsupported = isODataSkipUnsupported(server);
+  const maxPageSize = Number(
+    parameterValues?.['$maxPageSize'] ?? parameterValues?.maxPageSize
+  );
+  const nextLink = String(
+    parameterValues?.['$nextLink'] ?? parameterValues?.nextLink ?? ''
+  ).trim();
 
-  let url = buildRequestUrl(server, pathOnly);
+  let url = !metadataPath && nextLink
+    ? new URL(nextLink, server).toString()
+    : buildRequestUrl(server, pathOnly);
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'OData-Version': '4.0',
   };
-  const query = metadataPath ? new URLSearchParams() : new URLSearchParams(queryString);
+  if (skipUnsupported && Number.isFinite(maxPageSize) && maxPageSize > 0) {
+    headers.Prefer = `odata.maxpagesize=${Math.min(5000, Math.trunc(maxPageSize))}`;
+  }
+  const query = metadataPath || nextLink
+    ? new URLSearchParams()
+    : new URLSearchParams(queryString);
   const cookies: string[] = [];
   let body: any = undefined;
 
-  for (const param of endpointDef.parameters) {
+  for (const param of nextLink ? [] : endpointDef.parameters) {
     const value = normalizeValueForRequest(parameterValues[param.name], param);
     if (!hasValue(value) && param.in !== 'path') {
       continue;
@@ -329,8 +356,14 @@ export async function executeODataApiEndpoint(
     }
   }
 
-  if (!metadataPath) {
+  if (!metadataPath && !nextLink) {
     applyODataSystemQueryOptions(query, parameterValues);
+    if (skipUnsupported) {
+      query.delete('$skip');
+      if (Number.isFinite(maxPageSize) && maxPageSize > 0) {
+        query.delete('$top');
+      }
+    }
   }
 
   url = appendQueryAndCookies(url, query, cookies, headers);

@@ -9,7 +9,8 @@
   import { apiCall } from '../utility/api';
   import { getIntSettingsValue } from '../settings/settingsTools';
   import { parseFilter } from 'dbgate-filterparser';
-  import { evalFilterBehaviour } from 'dbgate-tools';
+  import { detectSqlFilterBehaviour } from 'dbgate-tools';
+  import { isODataSkipUnsupported } from 'dbgate-rest';
   import DataGrid from '../datagrid/DataGrid.svelte';
   import ArrayDataGridCore from '../datagrid/ArrayDataGridCore.svelte';
   import LoadingInfo from '../elements/LoadingInfo.svelte';
@@ -26,6 +27,8 @@
   let loadedKey = '';
   let lastFilterKey = '';
   let loadGeneration = 0;
+  let nextLink: string | null = null;
+  let allRowCount: number | null = null;
   const config = writable(createGridConfig());
   const cache = writable(createGridCache());
 
@@ -55,6 +58,7 @@
     loadedKey = `${conid}:${server}:${endpoint}`;
     rows = [];
     isLoadedAll = false;
+    nextLink = null;
     void resetAndLoad();
   }
 
@@ -70,11 +74,44 @@
     if (rows.length > 0 || isLoading) void resetAndLoad();
   }
 
-  function formatODataValue(value: any) {
+  function getColumnDefinition(columnName: string) {
+    return structure?.columns?.find(column => column.columnName === columnName);
+  }
+
+  function isStringColumn(columnName: string) {
+    const dataType = String(getColumnDefinition(columnName)?.dataType || '').toLowerCase();
+    return (
+      !dataType ||
+      dataType === 'string' ||
+      dataType.includes('char') ||
+      dataType.includes('text')
+    ) && !dataType.includes('guid');
+  }
+
+  function formatODataValue(value: any, columnName?: string) {
     if (value === null || value === undefined) return 'null';
     if (typeof value === 'boolean') return value ? 'true' : 'false';
     if (typeof value === 'number') return String(value);
-    return `'${String(value).replace(/'/g, "''")}'`;
+    const dataType = String(getColumnDefinition(columnName)?.dataType || '').toLowerCase();
+    const text = String(value).trim();
+    if (isStringColumn(columnName)) return `'${text.replace(/'/g, "''")}'`;
+    if (/(^|\\W)(int|decimal|float|double|number)(\\W|$)/.test(dataType) && /^[-+]?\\d+(?:\\.\\d+)?$/.test(text)) {
+      return text;
+    }
+    if (/boolean|bit/.test(dataType)) {
+      if (/^(true|1)$/i.test(text)) return 'true';
+      if (/^(false|0)$/i.test(text)) return 'false';
+    }
+    if (dataType.includes('guid')) return text;
+    if (/date|time/.test(dataType)) {
+      const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(text);
+      const isoInput = hasTimezone ? text : `${text.replace(' ', 'T')}Z`;
+      const normalized = Number.isNaN(Date.parse(isoInput))
+        ? text
+        : new Date(isoInput).toISOString();
+      return normalized;
+    }
+    return `'${text.replace(/'/g, "''")}'`;
   }
 
   function replacePlaceholder(condition: any, columnName: string): any {
@@ -103,6 +140,37 @@
       return inner ? `not (${inner})` : null;
     }
 
+    if (condition.conditionType === 'and' && condition.conditions?.every(
+      item => item.conditionType === 'binary' &&
+        ['YEAR', 'MONTH', 'DAY'].includes(item.left?.transform)
+    )) {
+      const dateParts = new Map<string, number>(
+        condition.conditions.map(item => [
+          item.left.transform,
+          Number(item.right?.value),
+        ])
+      );
+      const columnName = condition.conditions[0]?.left?.expr?.columnName;
+      const year = dateParts.get('YEAR');
+      const month = dateParts.get('MONTH');
+      const day = dateParts.get('DAY');
+      if (columnName && year) {
+        if (day && month) {
+          const start = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+          const end = new Date(Date.UTC(year, month - 1, day + 1, 0, 0, 0, 0));
+          return `(${columnName} ge ${start.toISOString()} and ${columnName} lt ${end.toISOString()})`;
+        }
+        if (month) {
+          const start = new Date(Date.UTC(year, month - 1, 1));
+          const end = new Date(Date.UTC(year, month, 1));
+          return `(${columnName} ge ${start.toISOString()} and ${columnName} lt ${end.toISOString()})`;
+        }
+        const start = new Date(Date.UTC(year, 0, 1));
+        const end = new Date(Date.UTC(year + 1, 0, 1));
+        return `(${columnName} ge ${start.toISOString()} and ${columnName} lt ${end.toISOString()})`;
+      }
+    }
+
     if (condition.conditionType === 'binary') {
       const columnName = condition.left?.exprType === 'column' ? condition.left.columnName : null;
       if (!columnName) return null;
@@ -116,7 +184,7 @@
         '>=': 'ge',
       };
       const operator = operators[condition.operator];
-      return operator ? `${columnName} ${operator} ${formatODataValue(condition.right?.value)}` : null;
+      return operator ? `${columnName} ${operator} ${formatODataValue(condition.right?.value, columnName)}` : null;
     }
 
     if (condition.conditionType === 'like') {
@@ -126,10 +194,13 @@
       const startsWithPercent = pattern.startsWith('%');
       const endsWithPercent = pattern.endsWith('%');
       const text = pattern.replace(/^%/, '').replace(/%$/, '');
-      if (startsWithPercent && endsWithPercent) return `contains(${columnName},${formatODataValue(text)})`;
-      if (endsWithPercent) return `startswith(${columnName},${formatODataValue(text)})`;
-      if (startsWithPercent) return `endswith(${columnName},${formatODataValue(text)})`;
-      return `${columnName} eq ${formatODataValue(text)}`;
+      const dataType = String(getColumnDefinition(columnName)?.dataType || '').toLowerCase();
+      if (dataType.includes('guid')) return `${columnName} eq ${text}`;
+      if (!isStringColumn(columnName)) return null;
+      if (startsWithPercent && endsWithPercent) return `contains(${columnName},${formatODataValue(text, columnName)})`;
+      if (endsWithPercent) return `startswith(${columnName},${formatODataValue(text, columnName)})`;
+      if (startsWithPercent) return `endswith(${columnName},${formatODataValue(text, columnName)})`;
+      return `${columnName} eq ${formatODataValue(text, columnName)}`;
     }
 
     return null;
@@ -142,7 +213,10 @@
     for (const [columnName, rawFilter] of Object.entries($config?.filters || {})) {
       if (!rawFilter || ($config?.disabledFilterColumns || []).includes(columnName)) continue;
       try {
-        const parsed = parseFilter(String(rawFilter), evalFilterBehaviour);
+        const parsed = parseFilter(
+          String(rawFilter),
+          detectSqlFilterBehaviour(getColumnDefinition(columnName)?.dataType)
+        );
         const expression = convertODataCondition(
           replacePlaceholder(parsed, columnName),
           availableColumns
@@ -155,12 +229,21 @@
 
     if ($config?.multiColumnFilter && !$config?.disabledMultiColumnFilter) {
       try {
-        const parsed = parseFilter(String($config.multiColumnFilter), evalFilterBehaviour);
-        const expressions = availableColumns
-          .map(columnName =>
-            convertODataCondition(replacePlaceholder(parsed, columnName), availableColumns)
-          )
-          .filter(Boolean);
+        const expressions = availableColumns.flatMap(columnName => {
+          try {
+            const parsed = parseFilter(
+              String($config.multiColumnFilter),
+              detectSqlFilterBehaviour(getColumnDefinition(columnName)?.dataType)
+            );
+            const expression = convertODataCondition(
+              replacePlaceholder(parsed, columnName),
+              availableColumns
+            );
+            return expression ? [expression] : [];
+          } catch {
+            return [];
+          }
+        });
         if (expressions.length > 0) conditions.push(`(${expressions.join(' or ')})`);
       } catch {
         // Ignore invalid multi-column filters.
@@ -183,6 +266,17 @@
     return response;
   }
 
+  function updateRowCount(data: any, loadedRowCount: number) {
+    const remoteCount = data?.['@odata.count'];
+    if (typeof remoteCount === 'number') {
+      allRowCount = remoteCount;
+    } else if (typeof remoteCount === 'string' && Number.isFinite(Number(remoteCount))) {
+      allRowCount = Number(remoteCount);
+    } else {
+      allRowCount = loadedRowCount;
+    }
+  }
+
   async function loadNextPage() {
     if (!server || isLoading || isLoadedAll) return;
     const generation = loadGeneration;
@@ -191,12 +285,21 @@
     const pageSize = getIntSettingsValue('dataGrid.pageSize', 100, 5, 50000);
     const odataFilter = buildODataFilter();
     const odataOrderBy = buildODataOrderBy();
-    const parameters: Record<string, any> = {
-      '$top': pageSize,
-      '$skip': rows.length,
-    };
-    if (odataFilter) parameters['$filter'] = odataFilter;
-    if (odataOrderBy) parameters['$orderby'] = odataOrderBy;
+    const skipUnsupported = isODataSkipUnsupported(server);
+    const parameters: Record<string, any> = nextLink
+      ? {
+          '$nextLink': nextLink,
+          ...(skipUnsupported ? { '$maxPageSize': pageSize } : {}),
+        }
+      : skipUnsupported
+        ? { '$maxPageSize': pageSize }
+        : {
+            '$top': pageSize,
+            '$skip': rows.length,
+          };
+    if (!nextLink && odataFilter) parameters['$filter'] = odataFilter;
+    if (!nextLink && odataOrderBy) parameters['$orderby'] = odataOrderBy;
+    if (!nextLink) parameters['$count'] = true;
 
     try {
       const response = await apiCall('rest-connections/execute', {
@@ -212,10 +315,14 @@
       const data = getResponseData(response);
       const nextRows = Array.isArray(data) ? data : (Array.isArray(data?.value) ? data.value : []);
       rows = [...rows, ...nextRows];
-      isLoadedAll = nextRows.length < pageSize;
+      updateRowCount(data, rows.length);
+      nextLink = typeof data?.['@odata.nextLink'] === 'string' ? data['@odata.nextLink'] : null;
+      isLoadedAll =
+        !nextLink &&
+        (isODataSkipUnsupported(server) || nextRows.length < pageSize);
     } catch (err: any) {
       if (generation !== loadGeneration) return;
-      loadError = err?.message || 'Failed to load OData rows';
+      if (rows.length === 0) loadError = err?.message || 'Failed to load OData rows';
       isLoadedAll = true;
     } finally {
       if (generation === loadGeneration) isLoading = false;
@@ -227,18 +334,22 @@
     loadGeneration += 1;
     const generation = loadGeneration;
     isLoadedAll = false;
+    nextLink = null;
     loadError = null;
     isLoading = false;
 
     const pageSize = getIntSettingsValue('dataGrid.pageSize', 100, 5, 50000);
     const odataFilter = buildODataFilter();
     const odataOrderBy = buildODataOrderBy();
-    const parameters: Record<string, any> = {
-      '$top': pageSize,
-      '$skip': 0,
-    };
+    const parameters: Record<string, any> = isODataSkipUnsupported(server)
+      ? { '$maxPageSize': pageSize }
+      : {
+          '$top': pageSize,
+          '$skip': 0,
+        };
     if (odataFilter) parameters['$filter'] = odataFilter;
     if (odataOrderBy) parameters['$orderby'] = odataOrderBy;
+    parameters['$count'] = true;
 
     isLoading = true;
     try {
@@ -254,7 +365,11 @@
       const data = getResponseData(response);
       const nextRows = Array.isArray(data) ? data : (Array.isArray(data?.value) ? data.value : []);
       rows = nextRows;
-      isLoadedAll = nextRows.length < pageSize;
+      updateRowCount(data, rows.length);
+      nextLink = typeof data?.['@odata.nextLink'] === 'string' ? data['@odata.nextLink'] : null;
+      isLoadedAll =
+        !nextLink &&
+        (isODataSkipUnsupported(server) || nextRows.length < pageSize);
     } catch (err: any) {
       if (generation !== loadGeneration) return;
       loadError = err?.message || 'Failed to load OData rows';
@@ -283,6 +398,7 @@
   }
 
   function mapEdmDataType(edmType: string) {
+    if (/Guid/i.test(edmType)) return 'guid';
     if (/Int64/i.test(edmType)) return 'bigint';
     if (/Int32|Int16|Byte/i.test(edmType)) return 'int';
     if (/Decimal|Double|Single/i.test(edmType)) return 'decimal';
@@ -356,6 +472,7 @@
         errorMessage={loadError}
         isLoading={isLoading}
         isLoadedAll={isLoadedAll}
+        allRowCount={allRowCount}
         onLoadNextData={loadNextPage}
     />
   {:else}

@@ -107,6 +107,113 @@ describe('REST API connections', () => {
     cy.get('@odataExecute.all').should('have.length', 0);
   });
 
+  it('uses equality instead of contains for numeric and GUID OData columns', () => {
+    cy.intercept('POST', '**/rest-connections/get-api-info', {
+      categories: [{
+        name: 'EntitySet',
+        endpoints: [{ method: 'GET', path: '/Incidents', summary: 'Incidents', parameters: [] }],
+      }],
+      odataMetadata: {
+        entitySets: { Incidents: { name: 'Incidents', entityType: 'Test.Incident', navigationBindings: {} } },
+        entityTypes: {
+          'Test.Incident': {
+            typeName: 'Incident',
+            fullTypeName: 'Test.Incident',
+            properties: [
+              { name: 'id', type: 'Edm.Guid', nullable: false },
+              { name: 'approvalstage', type: 'Edm.Int32', nullable: true },
+            ],
+          },
+        },
+      },
+    }).as('odataInfo');
+    cy.intercept('POST', '**/rest-connections/execute', req => {
+      if (req.body.parameters?.$filter) {
+        req.alias = 'odataFiltered';
+      }
+      req.reply({ status: 200, data: { value: [{ id: '1', approvalstage: 809060002 }] } });
+    });
+
+    it('shows @odata.count in the data grid row status', () => {
+      cy.intercept('POST', '**/rest-connections/get-api-info', {
+        categories: [{
+          name: 'EntitySet',
+          endpoints: [{ method: 'GET', path: '/Incidents', summary: 'Incidents', parameters: [] }],
+        }],
+        odataMetadata: {
+          entitySets: { Incidents: { name: 'Incidents', entityType: 'Test.Incident', navigationBindings: {} } },
+          entityTypes: {
+            'Test.Incident': {
+              typeName: 'Incident',
+              fullTypeName: 'Test.Incident',
+              properties: [{ name: 'id', type: 'Edm.Guid', nullable: false }],
+            },
+          },
+        },
+      }).as('odataInfo');
+      cy.intercept('POST', '**/rest-connections/execute', req => {
+        req.reply({
+          status: 200,
+          data: { '@odata.count': 74752, value: [{ id: '513b637e-d92b-f011-8c4e-0017fa08c569' }] },
+        });
+      }).as('odataRows');
+
+      cy.contains('REST OData').click();
+      cy.wait('@odataInfo');
+      cy.testid('RestApiContentWidget_entitySet_Incidents').click();
+      cy.wait('@odataRows').its('request.body.parameters.$count').should('eq', true);
+      cy.contains('Rows: 74,752').should('be.visible');
+    });
+
+    it('converts DateTimeOffset day filters to an OData time range', () => {
+      cy.intercept('POST', '**/rest-connections/get-api-info', {
+        categories: [{
+          name: 'EntitySet',
+          endpoints: [{ method: 'GET', path: '/Incidents', summary: 'Incidents', parameters: [] }],
+        }],
+        odataMetadata: {
+          entitySets: { Incidents: { name: 'Incidents', entityType: 'Test.Incident', navigationBindings: {} } },
+          entityTypes: {
+            'Test.Incident': {
+              typeName: 'Incident',
+              fullTypeName: 'Test.Incident',
+              properties: [{ name: 'createdon', type: 'Edm.DateTimeOffset', nullable: true }],
+            },
+          },
+        },
+      }).as('odataInfo');
+      cy.intercept('POST', '**/rest-connections/execute', req => {
+        if (req.body.parameters?.$filter) req.alias = 'odataFiltered';
+        req.reply({ status: 200, data: { value: [{ createdon: '2025-08-20T22:12:44Z' }] } });
+      });
+
+      cy.contains('REST OData').click();
+      cy.wait('@odataInfo');
+      cy.testid('RestApiContentWidget_entitySet_Incidents').click();
+      cy.testid('DataFilterControl_input_createdon').type('2025-08-20{enter}');
+      cy.wait('@odataFiltered').its('request.body.parameters.$filter').should(
+        'eq',
+        '(createdon ge 2025-08-20T00:00:00.000Z and createdon lt 2025-08-21T00:00:00.000Z)'
+      );
+    });
+
+    cy.contains('REST OData').click();
+    cy.wait('@odataInfo');
+    cy.testid('RestApiContentWidget_entitySet_Incidents').click();
+    cy.testid('DataFilterControl_input_approvalstage').type('809060002{enter}');
+    cy.wait('@odataFiltered').its('request.body.parameters.$filter').should(
+      'eq',
+      'approvalstage eq 809060002'
+    );
+    cy.testid('DataFilterControl_input_id').type(
+      '513b637e-d92b-f011-8c4e-0017fa08c569{enter}'
+    );
+    cy.wait('@odataFiltered').its('request.body.parameters.$filter').should(
+      'eq',
+      "id eq 513b637e-d92b-f011-8c4e-0017fa08c569 and approvalstage eq 809060002"
+    );
+  });
+
   it('filters EntitySets by comma-separated search terms', () => {
     cy.intercept('POST', '**/rest-connections/get-api-info', {
       categories: [{

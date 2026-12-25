@@ -102,8 +102,39 @@ function serializeAxiosResponse(response) {
   };
 }
 
+function formatRestRequestError(error) {
+  const response = error?.response;
+  const body = response?.data;
+  const remoteError = body?.error;
+  const remoteMessage =
+    typeof remoteError?.message === 'string'
+      ? remoteError.message
+      : typeof body?.message === 'string'
+        ? body.message
+        : typeof body === 'string'
+          ? body
+          : '';
+  const remoteCode =
+    typeof remoteError?.code === 'string' || typeof remoteError?.code === 'number'
+      ? String(remoteError.code)
+      : '';
+  const status =
+    typeof response?.status === 'number'
+      ? `HTTP ${response.status}`
+      : '';
+
+  const detail = [
+    status,
+    remoteCode && `(${remoteCode})`,
+    remoteMessage,
+  ].filter(Boolean).join(' ');
+
+  return detail ? `DBGM-00000 ${detail}` : `DBGM-00000 ${error?.message || 'REST request failed'}`;
+}
+
 module.exports = {
   serializeAxiosResponse,
+  formatRestRequestError,
   disconnect_access: { connection: 'conid' },
   disconnect_meta: true,
   async disconnect({ conid }, req) {
@@ -168,8 +199,21 @@ module.exports = {
       throw new Error(`DBGM-00000 REST endpoint execution is not supported for engine "${engine}"`);
     }
 
-    if (engine === 'odata@rest') {
-      const response = await executeODataApiEndpoint(
+    try {
+      if (engine === 'odata@rest') {
+        const response = await executeODataApiEndpoint(
+          definition,
+          endpoint,
+          method,
+          parameters || {},
+          targetServer,
+          auth,
+          dbhan.axios
+        );
+        return serializeAxiosResponse(response);
+      }
+
+      const response = await executeRestApiEndpointOpenApi(
         definition,
         endpoint,
         method,
@@ -179,18 +223,9 @@ module.exports = {
         dbhan.axios
       );
       return serializeAxiosResponse(response);
+    } catch (error) {
+      throw new Error(formatRestRequestError(error));
     }
-
-    const response = await executeRestApiEndpointOpenApi(
-      definition,
-      endpoint,
-      method,
-      parameters || {},
-      targetServer,
-      auth,
-      dbhan.axios
-    );
-    return serializeAxiosResponse(response);
   },
 
   apiQuery_access: { connection: 'conid' },
