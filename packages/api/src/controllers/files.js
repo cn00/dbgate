@@ -2,6 +2,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const crypto = require('crypto');
 const { filesdir, archivedir, resolveArchiveFolder, uploadsdir, appdir, jsldir } = require('../utility/directories');
+const { setJslidOwner } = require('../utility/jslidOwners');
 const getChartExport = require('../utility/getChartExport');
 const {
   hasPermission,
@@ -333,14 +334,14 @@ module.exports = {
   exportChart_access: 'user',
 
   exportChart_meta: true,
-  async exportChart({ filePath, title, config, image, plugins }) {
+  async exportChart({ filePath, title, config, image }) {
     if (!platformInfo.isElectron && !checkSecureExportFilePath(filePath)) {
       logger.warn({ filePath }, 'DBGM-00000 Refused export write outside managed data directories');
       return false;
     }
     const fileName = path.parse(filePath).base;
     const imageFile = fileName.replace('.html', '-preview.png');
-    const html = getChartExport(title, config, imageFile, plugins);
+    const html = getChartExport(title, config, imageFile);
     try {
       await writeExportFile(filePath, html, { noFollow: !platformInfo.isElectron });
     } catch (err) {
@@ -375,6 +376,33 @@ module.exports = {
           return false;
         }
       }
+    }
+    return true;
+  },
+
+  exportChartImage_access: 'user',
+
+  exportChartImage_meta: true,
+  async exportChartImage({ filePath, format, data }) {
+    if (format != 'png' && format != 'svg') {
+      throw new Error('DBGM-00000 Invalid chart image format');
+    }
+    if (typeof data != 'string') {
+      throw new Error('DBGM-00000 Invalid chart image data');
+    }
+    if (!platformInfo.isElectron && !checkSecureExportFilePath(filePath)) {
+      logger.warn({ filePath }, 'DBGM-00000 Refused export write outside managed data directories');
+      return false;
+    }
+    // PNG is sent as data URL, SVG as text
+    const content =
+      format == 'png' ? Buffer.from(data.replace(/^data:image\/png;base64,/, ''), 'base64') : data;
+    try {
+      await writeExportFile(filePath, content, { noFollow: !platformInfo.isElectron });
+    } catch (err) {
+      if (!(err instanceof SecureExportWriteRefusedError)) throw err;
+      logger.warn({ filePath }, 'DBGM-00000 Refused export write outside managed data directories');
+      return false;
     }
     return true;
   },
@@ -611,6 +639,7 @@ module.exports = {
   async fillAppLogs({ dateFrom = 0, dateTo = new Date().getTime(), prepareForExport = false }, req) {
     await testStandardPermission('application-log', req);
     const jslid = crypto.randomUUID();
+    setJslidOwner(jslid, req);
     const outputFile = path.join(jsldir(), `${jslid}.jsonl`);
     await copyAppLogsIntoFile(dateFrom, dateTo, outputFile, prepareForExport);
     return {
