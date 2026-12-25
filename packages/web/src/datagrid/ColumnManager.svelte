@@ -29,6 +29,7 @@
   export let allowChangeChangeSetStructure = false;
   export let changeSetState: { value: ChangeSet } = null;
   export let dispatchChangeSet = null;
+  export let onStatsChange = null;
 
   let domFocusField;
 
@@ -36,10 +37,23 @@
   let currentColumnUniqueName = null;
   let dragStartColumnIndex = null;
   let shiftOriginColumnIndex = null;
+  let lastStatsKey = '';
 
   $: currentFilter = display?.config?.searchInColumns;
 
   $: items = display?.getColumns(currentFilter)?.filter(column => filterName(currentFilter, column.columnName)) || [];
+  $: allColumnCount = display?.columns?.length || 0;
+  $: filteredColumnCount = items.length;
+  $: selectedColumnCount = display?.columns?.filter(column => display.isColumnChecked(column)).length || 0;
+  $: statsKey = `${selectedColumnCount}/${filteredColumnCount}/${allColumnCount}`;
+  $: if (statsKey !== lastStatsKey) {
+    lastStatsKey = statsKey;
+    onStatsChange?.({
+      selected: selectedColumnCount,
+      filtered: filteredColumnCount,
+      total: allColumnCount,
+    });
+  }
 
   function selectColumnIndexCore(index, e) {
     const uniqueName = items[index].uniqueName;

@@ -119,6 +119,21 @@
   export const activator = createActivator('DataGrid', false);
 
   let domColumnManager;
+  let columnStats = null;
+
+  function handleColumnStatsChange(value) {
+    if (
+      columnStats?.selected === value.selected &&
+      columnStats?.filtered === value.filtered &&
+      columnStats?.total === value.total
+    ) {
+      return;
+    }
+    columnStats = value;
+  }
+  $: columnsTitle = `${_t('dataGrid.columns', { defaultMessage: 'Columns' })}${
+    columnStats ? ` (${columnStats.selected}/${columnStats.filtered}/${columnStats.total})` : ''
+  }`;
 
   const selectedMacro = writable(null);
   setContext('selectedMacro', selectedMacro);
@@ -227,14 +242,21 @@
   <div class="left" slot="1">
     <WidgetColumnBar>
       <WidgetColumnBarItem
-        title={_t('dataGrid.columns', { defaultMessage: 'Columns' })}
+        title={columnsTitle}
         name="columns"
         height="45%"
         skip={isFormView}
         data-testid="DataGrid_itemColumns"
         altsidebar
       >
-        <ColumnManager {...$$props} {managerSize} {isJsonView} {isDynamicStructure} bind:this={domColumnManager} />
+        <ColumnManager
+          {...$$props}
+          {managerSize}
+          {isJsonView}
+          {isDynamicStructure}
+          bind:this={domColumnManager}
+          onStatsChange={handleColumnStatsChange}
+        />
       </WidgetColumnBarItem>
 
       <WidgetColumnBarItem
