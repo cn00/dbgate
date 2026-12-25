@@ -111,7 +111,11 @@
       "packages",
       "src",
       "icon.png",
-      "!node_modules/cpu-features/build/**"
+      "!node_modules/cpu-features/build/**",
+      "!**/node_modules/**/build/**/obj{,/**}",
+      "!**/node_modules/**/build/**/*.{iobj,ipdb,exp,lib,vcxproj,vcxproj.filters}",
+      "!**/node_modules/msnodesqlv8/cpp{,/**}",
+      "!**/node_modules/better-sqlite3/{deps,src}{,/**}"
     ]
   },
   "homepage": "./",
