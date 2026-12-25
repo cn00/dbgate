@@ -98,13 +98,12 @@ export class SeriesSizes {
       lastpos += size;
     }
 
-    this.modelIndexes = _.range(0, this.count);
-    // console.log('SeriesSize:build:this.modelIndexes-before', this.modelIndexes);
-    // console.log('SeriesSize:build:this.hiddenAndFrozenModelIndexes', this.hiddenAndFrozenModelIndexes);
-    if (this.hiddenAndFrozenModelIndexes) {
-      this.modelIndexes = this.modelIndexes.filter(col => !this.hiddenAndFrozenModelIndexes.includes(col));
-    }
-    // console.log('SeriesSize:build:this.modelIndexes-result', this.modelIndexes);
+    const hiddenAndFrozen = this.hiddenAndFrozenModelIndexes || [];
+    const frozen = this.frozenModelIndexes || [];
+    const scrollModelIndexes = _.range(0, this.count).filter(
+      modelIndex => !hiddenAndFrozen.includes(modelIndex) && !frozen.includes(modelIndex)
+    );
+    this.modelIndexes = [...frozen, ...scrollModelIndexes];
   }
 
   public getScrollIndexOnPosition(position: number): number {

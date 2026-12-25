@@ -52,10 +52,10 @@
       if (minWidth != null) res += `min-width:${minWidth}px;`;
     }
     if (col.stickyLeft != null) {
-      res += `position:sticky; left:${col.stickyLeft}px; z-index:2;`;
+      res += `position:sticky; left:${col.stickyLeft}px; z-index:5;`;
     }
     if (col.stickyRight != null) {
-      res += `position:sticky; right:${col.stickyRight}px; z-index:2;`;
+      res += `position:sticky; right:${col.stickyRight}px; z-index:6;`;
     }
     return res;
   }
@@ -92,6 +92,7 @@
   class:hasOverlayValue
   class:isMissingOverlayField
   class:isStickyLeft={col.stickyLeft != null}
+  class:isStickyRight={col.stickyRight != null}
   class:alignRight={(_.isNumber(value) || isTypeNumber(col.dataType)) && !showHint && !isModifiedCell}
   {style}
 >
@@ -195,6 +196,11 @@
   }
   td.isStickyLeft {
     background: var(--theme-datagrid-headercell-background);
+    box-shadow: 1px 0 0 var(--theme-datagrid-border-vertical);
+  }
+  td.isStickyRight {
+    background: var(--theme-datagrid-headercell-background);
+    box-shadow: -1px 0 0 var(--theme-datagrid-border-vertical);
   }
   td.isFrameSelected {
     outline: 3px solid var(--theme-table-selected-background);

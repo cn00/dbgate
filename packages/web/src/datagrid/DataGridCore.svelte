@@ -1360,7 +1360,9 @@
     (display?.config.fixedColumnsRight || [])
       .map(uniqueName => {
         const modelIndex = columns.findIndex(column => column.uniqueName == uniqueName);
-        return modelIndex >= 0 ? columnSizes.getSizeByModelIndex(modelIndex) : 0;
+        return modelIndex >= 0 && !display.hiddenColumnIndexes.includes(modelIndex)
+          ? columnSizes.getSizeByModelIndex(modelIndex)
+          : 0;
       })
   );
   $: gridScrollAreaWidth = containerWidth - columnSizes.frozenSize - fixedRightSize - headerColWidth - 32;
@@ -1389,7 +1391,7 @@
     const fixedRightColumns = _.sortBy(
       (display?.config.fixedColumnsRight || [])
         .map(uniqueName => columns.findIndex(column => column.uniqueName == uniqueName))
-        .filter(index => index >= 0)
+        .filter(index => index >= 0 && !display?.hiddenColumnIndexes?.includes(index))
     );
     const fixedRightWidths = fixedRightColumns.map(modelIndex => colSizes.getSizeByModelIndex(modelIndex));
     for (const col of cols) {
@@ -2507,9 +2509,10 @@
             {#each visibleRealColumns as col (col.uniqueName)}
               <td
                 class="header-cell"
+                class:fixed-right={col.stickyRight != null}
                 data-row="header"
                 data-col={col.colIndex}
-                style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:5` : ''}${col.stickyRight != null ? `; position:sticky; right:${col.stickyRight}px; z-index:5` : ''}`}
+                style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:5` : ''}${col.stickyRight != null ? `; position:sticky; right:${col.stickyRight}px; z-index:6` : ''}`}
               >
                 <ColumnHeaderControl
                   column={col}
@@ -2569,9 +2572,10 @@
               {#each visibleRealColumns as col (col.uniqueName)}
                 <td
                   class="filter-cell"
+                  class:fixed-right={col.stickyRight != null}
                   data-row="filter"
                   data-col={col.colIndex}
-                  style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:3` : ''}${col.stickyRight != null ? `; position:sticky; right:${col.stickyRight}px; z-index:3` : ''}`}
+                  style={`width:${col.width}px; min-width:${col.width}px; max-width:${col.width}px${col.stickyLeft != null ? `; position:sticky; left:${col.stickyLeft}px; z-index:5` : ''}${col.stickyRight != null ? `; position:sticky; right:${col.stickyRight}px; z-index:6` : ''}`}
                 >
                   <DataFilterControl
                     onGetReference={value => (domFilterControlsRef.get()[col.uniqueName] = value)}
@@ -2818,6 +2822,9 @@
     top: 0;
     z-index: 4;
   }
+  .header-cell.fixed-right {
+    box-shadow: -1px 0 0 var(--theme-datagrid-border-vertical);
+  }
   :global(.data-grid-focused) .active-header-cell {
     background-color: var(--theme-datagrid-focused-cell-background);
   }
@@ -2829,6 +2836,9 @@
     position: sticky;
     top: 0;
     z-index: 4;
+  }
+  .filter-cell.fixed-right {
+    box-shadow: -1px 0 0 var(--theme-datagrid-border-vertical);
   }
   .horizontal-scroll-padding-cell {
     padding: 0;

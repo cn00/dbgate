@@ -100,11 +100,12 @@ export function countColumnSizes(grider: Grider, columns, containerWidth, displa
 
 function rightFixedModelIndexes(display, columns): number[] {
   if (!display) return [];
+  const hiddenIndexes = display.hiddenColumnIndexes || [];
   return _.sortBy(
     _.uniq(
       (display.config.fixedColumnsRight || [])
         .map(uniqueName => _.findIndex(columns, column => column.uniqueName == uniqueName))
-        .filter(index => index >= 0)
+        .filter(index => index >= 0 && !hiddenIndexes.includes(index))
     )
   );
 }
@@ -148,7 +149,7 @@ export function countVisibleRealColumns(
   // console.log('countVisibleRealColumns:visibleRealColumnIndexes', visibleRealColumnIndexes);
 
   // real columns
-  for (let colIndex of visibleRealColumnIndexes) {
+  for (let colIndex of _.uniq(visibleRealColumnIndexes)) {
     let modelColumnIndex = columnSizes.realToModel(colIndex);
     // console.log('countVisibleRealColumns:modelColumnIndex', modelColumnIndex);
     modelIndexes[colIndex] = modelColumnIndex;
