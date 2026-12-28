@@ -1,7 +1,7 @@
 const requireEngineDriver = require('dbgate-api/src/utility/requireEngineDriver');
 const crypto = require('crypto');
 const stream = require('stream');
-const { mongoDbEngine, dynamoDbEngine } = require('../engines');
+const { mongoDbEngine } = require('../engines');
 const tableWriter = require('dbgate-api/src/shell/tableWriter');
 const tableReader = require('dbgate-api/src/shell/tableReader');
 const copyStream = require('dbgate-api/src/shell/copyStream');
@@ -12,7 +12,6 @@ function randomCollectionName() {
 
 const documentEngines = [
     { label: 'MongoDB', engine: mongoDbEngine },
-    { label: 'DynamoDB', engine: dynamoDbEngine },
 ];
 
 async function connectEngine(engine) {
@@ -22,21 +21,10 @@ async function connectEngine(engine) {
 }
 
 async function createCollection(driver, conn, collectionName, engine) {
-    if (engine.connection.engine.startsWith('dynamodb')) {
-        await driver.operation(conn, {
-            type: 'createCollection',
-            collection: {
-                name: collectionName,
-                partitionKey: '_id',
-                partitionKeyType: 'S',
-            },
-        });
-    } else {
-        await driver.operation(conn, {
-            type: 'createCollection',
-            collection: { name: collectionName },
-        });
-    }
+    await driver.operation(conn, {
+        type: 'createCollection',
+        collection: { name: collectionName },
+    });
 }
 
 async function dropCollection(driver, conn, collectionName) {

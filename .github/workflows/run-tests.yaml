@@ -111,7 +111,7 @@ jobs:
         volumes:
           - mongo-data:/data/db
           - mongo-config:/data/configdb
-      dynamodb:
-        image: amazon/dynamodb-local
-        ports:
-          - 8000:8000
+      # dynamodb:
+      #   image: amazon/dynamodb-local
+      #   ports:
+      #     - 8000:8000

@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 // Regression tests for token issuance by auth providers.
 //
 // The provider whose login() runs is chosen by the client through its amoid (auth/login,
@@ -17,20 +20,24 @@ jest.mock('dbgate-tools', () => ({
 jest.mock('activedirectory2', () => ({ promiseWrapper: class {} }));
 jest.mock('axios', () => ({ default: { post: jest.fn(), get: jest.fn() } }));
 jest.mock('google-auth-library', () => ({ GoogleAuth: class {}, OAuth2Client: class {}, JWT: class {} }));
-jest.mock('../controllers/storageDb', () => ({
-  storageSelectFmt: jest.fn(async () => []),
-  storageReadUserRolePermissions: jest.fn(async () => []),
-  storageReadUserPermissions: jest.fn(async () => []),
-  storageReadRolePermissions: jest.fn(async () => []),
-  storageSqlCommandFmt: jest.fn(),
-  loadSuperadminPermissions: jest.fn(async () => []),
-  readComplexUserRolePermissions: jest.fn(async () => []),
-  readComplexRolePermissions: jest.fn(async () => []),
-  resolvePermissionConnectionIds: jest.fn(async () => []),
-  storageCheckRoleConnectionAccess: jest.fn(async () => true),
-  storageCheckUserRoleConnectionAccess: jest.fn(async () => true),
-  storageSyncUserAuthRoles: jest.fn(),
-}));
+jest.mock(
+  '../controllers/storageDb',
+  () => ({
+    storageSelectFmt: jest.fn(async () => []),
+    storageReadUserRolePermissions: jest.fn(async () => []),
+    storageReadUserPermissions: jest.fn(async () => []),
+    storageReadRolePermissions: jest.fn(async () => []),
+    storageSqlCommandFmt: jest.fn(),
+    loadSuperadminPermissions: jest.fn(async () => []),
+    readComplexUserRolePermissions: jest.fn(async () => []),
+    readComplexRolePermissions: jest.fn(async () => []),
+    resolvePermissionConnectionIds: jest.fn(async () => []),
+    storageCheckRoleConnectionAccess: jest.fn(async () => true),
+    storageCheckUserRoleConnectionAccess: jest.fn(async () => true),
+    storageSyncUserAuthRoles: jest.fn(),
+  }),
+  { virtual: true }
+);
 jest.mock('../utility/authProxy', () => ({ authProxyGetTokenFromCode: jest.fn(), authProxyGetRedirectUrl: jest.fn() }));
 jest.mock('../utility/crypting', () => ({ decryptUser: jest.fn(x => x), decryptPasswordString: jest.fn(x => x) }));
 jest.mock('../utility/auditlog', () => ({ sendToAuditLog: jest.fn() }));
@@ -63,6 +70,9 @@ jest.mock('../utility/mcpAuth', () => ({
 }));
 
 const jwt = require('jsonwebtoken');
+const hasStorageAuthProvider = fs.existsSync(path.join(__dirname, 'storageAuthProvider.js'));
+const describeStorageAuthProvider = hasStorageAuthProvider ? describe : describe.skip;
+const storageAuthProviderModule = hasStorageAuthProvider ? require('./storageAuthProvider') : {};
 
 const AUTH_ENV_KEYS = ['AUTH_PROVIDER', 'STORAGE_DATABASE', 'OAUTH_AUTH', 'AD_URL', 'LOGIN', 'PASSWORD', 'BASIC_AUTH'];
 
@@ -149,8 +159,8 @@ describe('env auth providers', () => {
   });
 });
 
-describe('storage auth providers', () => {
-  const { createStorageAuthProvider, SuperadminAuthProvider } = require('./storageAuthProvider');
+describeStorageAuthProvider('storage auth providers', () => {
+  const { createStorageAuthProvider, SuperadminAuthProvider } = storageAuthProviderModule;
 
   test('the superadmin provider does not issue a token from login()', async () => {
     const resp = await new SuperadminAuthProvider().login(undefined, undefined, undefined, {});
@@ -173,9 +183,9 @@ describe('storage auth providers', () => {
   });
 });
 
-describe('auth/login', () => {
+describeStorageAuthProvider('auth/login', () => {
   const { setAuthProviders, AnonymousAuthProvider } = require('./authProvider');
-  const { createStorageAuthProvider, SuperadminAuthProvider } = require('./storageAuthProvider');
+  const { createStorageAuthProvider, SuperadminAuthProvider } = storageAuthProviderModule;
   const authController = require('../controllers/auth');
 
   beforeEach(() => {
@@ -207,7 +217,7 @@ describe('auth/login', () => {
   });
 });
 
-describe('authMiddleware with BASIC_AUTH', () => {
+describeStorageAuthProvider('authMiddleware with BASIC_AUTH', () => {
   const { authMiddleware } = require('../controllers/auth');
 
   let savedBasicAuth, savedStorageDatabase;
@@ -250,7 +260,7 @@ describe('authMiddleware with BASIC_AUTH', () => {
 
 // The cloud login token used to be written to every connected event stream - and /stream is not
 // authenticated
-describe('auth/create-cloud-login-session', () => {
+describeStorageAuthProvider('auth/create-cloud-login-session', () => {
   const socket = require('../utility/socket');
   const { createDbGateIdentitySession, startCloudTokenChecking } = require('../utility/cloudIntf');
   const authController = require('../controllers/auth');

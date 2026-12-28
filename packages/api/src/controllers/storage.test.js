@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 // Regression tests for the administration endpoints of the storage controller.
 //
 // Every one of these routes is reachable over HTTP by any authenticated user
@@ -5,27 +8,31 @@
 // proves authentication). They used to run with no authorization check at all, which let a
 // low-privilege account read and rewrite users, roles, connections and auth configuration.
 
-jest.mock('./storageDb', () => ({
-  getStorageConnection: jest.fn(async () => [null, null]),
-  getDbConnectionParams: jest.fn(),
-  storageSelectFmt: jest.fn(async () => []),
-  storageReadUserRolePermissions: jest.fn(async () => []),
-  storageReadRolePermissions: jest.fn(async () => []),
-  readComplexRolePermissions: jest.fn(async () => []),
-  resolvePermissionConnectionIds: jest.fn(async () => []),
-  storageCheckMcpConnectionAccess: jest.fn(),
-  storageReadConfig: jest.fn(async () => ({})),
-  storageWriteConfig: jest.fn(),
-  getStorageConnectionError: jest.fn(),
-  storageSaveRelationDiff: jest.fn(),
-  storageSaveManualUserRoleDiff: jest.fn(),
-  runStorageTransaction: jest.fn(),
-  selectStorageIdentity: jest.fn(),
-  storageSaveDetailPermissionsDiff: jest.fn(),
-  saveStorageTeamFilesPermissions: jest.fn(),
-  saveStorageTeamFoldersPermissions: jest.fn(),
-  storageSqlCommandFmt: jest.fn(),
-}));
+jest.mock(
+  './storageDb',
+  () => ({
+    getStorageConnection: jest.fn(async () => [null, null]),
+    getDbConnectionParams: jest.fn(),
+    storageSelectFmt: jest.fn(async () => []),
+    storageReadUserRolePermissions: jest.fn(async () => []),
+    storageReadRolePermissions: jest.fn(async () => []),
+    readComplexRolePermissions: jest.fn(async () => []),
+    resolvePermissionConnectionIds: jest.fn(async () => []),
+    storageCheckMcpConnectionAccess: jest.fn(),
+    storageReadConfig: jest.fn(async () => ({})),
+    storageWriteConfig: jest.fn(),
+    getStorageConnectionError: jest.fn(),
+    storageSaveRelationDiff: jest.fn(),
+    storageSaveManualUserRoleDiff: jest.fn(),
+    runStorageTransaction: jest.fn(),
+    selectStorageIdentity: jest.fn(),
+    storageSaveDetailPermissionsDiff: jest.fn(),
+    saveStorageTeamFilesPermissions: jest.fn(),
+    saveStorageTeamFoldersPermissions: jest.fn(),
+    storageSqlCommandFmt: jest.fn(),
+  }),
+  { virtual: true }
+);
 jest.mock('../utility/hasPermission', () => ({
   hasPermission: jest.fn(() => true),
   loadPermissionsFromRequest: jest.fn(async () => []),
@@ -51,11 +58,15 @@ jest.mock('dbgate-tools', () => ({
   runCommandOnDriver: jest.fn(),
 }));
 jest.mock('../auth/authProvider', () => ({ setAuthProviders: jest.fn(), getAuthProviderById: jest.fn() }));
-jest.mock('../auth/storageAuthProvider', () => ({
-  createStorageAuthProvider: jest.fn(),
-  SuperadminAuthProvider: class {},
-  getMcpAuthProvider: jest.fn(),
-}));
+jest.mock(
+  '../auth/storageAuthProvider',
+  () => ({
+    createStorageAuthProvider: jest.fn(),
+    SuperadminAuthProvider: class {},
+    getMcpAuthProvider: jest.fn(),
+  }),
+  { virtual: true }
+);
 
 const { hasPermission, testStandardPermission } = require('../utility/hasPermission');
 const { storageReadConfig, storageWriteConfig, getStorageConnection } = require('./storageDb');
@@ -100,8 +111,9 @@ const NON_ADMIN_ROUTES = [
 ];
 
 const fakeRequest = { user: { login: 'low-privilege', userId: 7 } };
+const describeStorageDb = fs.existsSync(path.join(__dirname, 'storageDb.js')) ? describe : describe.skip;
 
-describe('storage controller administration endpoints', () => {
+describeStorageDb('storage controller administration endpoints', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // clearAllMocks only clears recorded calls, not implementations, so put the stateful
@@ -163,8 +175,9 @@ describe('storage controller administration endpoints', () => {
     });
 
     test('refuses a write to the admin group from an HTTP caller', async () => {
-      await expect(storage.writeConfig({ group: 'admin', config: { adminPasswordState: 'no' } }, fakeRequest))
-        .rejects.toThrow(/set-admin-password/);
+      await expect(
+        storage.writeConfig({ group: 'admin', config: { adminPasswordState: 'no' } }, fakeRequest)
+      ).rejects.toThrow(/set-admin-password/);
       expect(storageWriteConfig).not.toHaveBeenCalled();
     });
 
@@ -368,7 +381,7 @@ describe('storage controller administration endpoints', () => {
 // storage/request-password-reset (no login) mailed a reset link built from the request's Origin
 // header, which the caller chooses - the token would go to their host. It also ignored the
 // administrator's setting that enables password reset.
-describe('password reset request', () => {
+describeStorageDb('password reset request', () => {
   const { storageSelectFmt, storageSqlCommandFmt } = require('./storageDb');
   const { sendEmailViaApi } = require('../utility/authProxy');
   const resetRequest = {

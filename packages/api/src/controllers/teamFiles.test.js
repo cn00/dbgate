@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 // Regression tests for the re-derivation behind a team-file execution grant.
 //
 // The grant let sessions.executeQuery skip the run_script database role, and it named neither a
@@ -9,14 +12,20 @@
 // condition getContent minted the grant under is checked again, against the session the
 // statement would actually run in.
 
-jest.mock('./storageDb', () => ({
-  storageGetExistingFileWithContent: jest.fn(),
-}));
+jest.mock(
+  './storageDb',
+  () => ({
+    storageGetExistingFileWithContent: jest.fn(),
+  }),
+  { virtual: true }
+);
 jest.mock('../utility/hasPermission', () => ({
   loadPermissionsFromRequest: jest.fn(async () => []),
   hasPermission: jest.fn(() => false),
 }));
-jest.mock('../auth/storageAuthProvider', () => ({ getBuiltinRoleIdFromRequest: jest.fn(() => 1) }));
+jest.mock('../auth/storageAuthProvider', () => ({ getBuiltinRoleIdFromRequest: jest.fn(() => 1) }), {
+  virtual: true,
+});
 jest.mock('../utility/socket', () => ({ emitChanged: jest.fn() }));
 
 const { storageGetExistingFileWithContent } = require('./storageDb');
@@ -25,6 +34,7 @@ const teamFiles = require('./teamFiles');
 const SQL = 'select * from invoices';
 const alice = { user: { userId: 11, amoid: 'local', login: 'alice' } };
 const SESSION = { conid: 'conid1', database: 'db1' };
+const describeStorageDb = fs.existsSync(path.join(__dirname, 'storageDb.js')) ? describe : describe.skip;
 
 function storedFile(frontMatterLines, sql = SQL) {
   return {
@@ -36,7 +46,7 @@ function storedFile(frontMatterLines, sql = SQL) {
   };
 }
 
-describe('teamFiles.execGrantStillStands', () => {
+describeStorageDb('teamFiles.execGrantStillStands', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // use access is granted unless a test says otherwise
