@@ -214,16 +214,26 @@
     busy = true;
     const script = await createImpExpScript($extensions, values, 'json', true);
     executeNumber += 1;
+    const archiveZip = script.commands?.find(
+      cmd => cmd.type == 'zipDirectory' && cmd.outputFile?.startsWith('archive:')
+    );
+    refreshArchiveFolderRef.set(
+      values.targetStorageType == 'archive' ? values.targetArchiveFolder : archiveZip?.outputFile.substring(8) || null
+    );
 
     if (script.hostConnection) {
       runnerId = uuidv1();
       await tick();
-      await apiCall('database-connections/eval-json-script', {
+      const resp = await apiCall('database-connections/eval-json-script', {
         runid: runnerId,
         conid: script.hostConnection.conid,
         database: script.hostConnection.database,
         script,
       });
+      if (!resp || resp.errorMessage) {
+        busy = false;
+        return;
+      }
     } else {
       let runid = runnerId;
       const resp = await apiCall('runners/start', { script });
@@ -234,12 +244,6 @@
       }
       runid = resp.runid;
       runnerId = runid;
-    }
-
-    if (values.targetStorageType == 'archive') {
-      refreshArchiveFolderRef.set(values.targetArchiveFolder);
-    } else {
-      refreshArchiveFolderRef.set(null);
     }
   };
 

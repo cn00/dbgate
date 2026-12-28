@@ -118,6 +118,7 @@ export class ScriptWriterJavaScript implements ScriptWriterGeneric {
   }
 
   zipDirectory(inputDirectory, outputFile) {
+    this._put('await dbgateApi.finalizer.run();');
     this._put(`await dbgateApi.zipDirectory(${JSON.stringify(inputDirectory)}, ${JSON.stringify(outputFile)});`);
   }
 }
@@ -288,6 +289,7 @@ export class ScriptWriterEval implements ScriptWriterGeneric {
   }
 
   async zipDirectory(inputDirectory, outputFile) {
+    await this.dbgateApi.finalizer.run();
     await this.dbgateApi.zipDirectory(inputDirectory, outputFile);
   }
 

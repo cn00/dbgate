@@ -15,3 +15,15 @@ Use `access_mode` to choose `AUTOMATIC`, `READ_ONLY`, or `READ_WRITE`. Existing 
 
 Each DuckDB file is opened as a single-database connection. Attached databases appear as qualified schemas.
 Existing connections created in server mode must be edited and saved again to use single-database mode.
+
+## Advanced export
+
+The DuckDB plugin provides Parquet, SQLite, and DuckDB output formats. Parquet creates one file per
+source; SQLite and DuckDB create one `data.sqlite` or `data.duckdb` file containing the mapped tables.
+Table names must be distinct. SQLite export uses DuckDB's SQLite extension, which must be installed
+or available for DuckDB to download.
+
+Common numeric, boolean and binary columns are preserved. Date and timestamp columns are stored as
+text in SQLite. Decimal values are also stored as text in SQLite, and types without a supported
+mapping are stored as text. Objects and arrays are serialized as JSON. When the source supplies no
+column type information, columns are stored as text.

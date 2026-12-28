@@ -34,6 +34,45 @@ describe('Data browser data', () => {
     cy.themeshot('configure-export-csv');
   });
 
+  for (const [format, fileName] of [
+    ['parquet', 'Album.parquet'],
+    ['sqlite', 'data.sqlite'],
+    ['duckdb', 'data.duckdb'],
+  ]) {
+    it(`exports to ${format}`, () => {
+      cy.contains('MySql-connection').click();
+      cy.contains('MyChinook').click();
+      cy.contains('Album').rightclick();
+      cy.contains('Export').click();
+      cy.contains('Export advanced').click();
+      cy.testid('SourceTargetConfig_storageType_target').select(format);
+      cy.testid('ImportExportTab_executeButton').click();
+      cy.contains('Finished job script');
+      cy.contains(fileName).should('be.visible');
+    });
+  }
+
+  for (const inArchive of [false, true]) {
+    it(`exports a named ZIP ${inArchive ? 'to the archive' : 'to output files'}`, () => {
+      const zipName = `export-test-${Date.now()}.zip`;
+      cy.contains('MySql-connection').click();
+      cy.contains('MyChinook').click();
+      cy.contains('Album').rightclick();
+      cy.contains('Export').click();
+      cy.contains('Export advanced').click();
+      cy.testid('SourceTargetConfig_exportToZipFile').check();
+      if (inArchive) cy.testid('SourceTargetConfig_createZipFileInArchive').check();
+      cy.testid('SourceTargetConfig_exportToZipFileName').type(zipName);
+      cy.testid('ImportExportTab_executeButton').click();
+      if (inArchive) {
+        cy.contains('Archive folders, DB models');
+        cy.contains(zipName).should('be.visible');
+      } else {
+        cy.testid('ImportExportTab_outputFiles_content').contains(zipName).should('be.visible');
+      }
+    });
+  }
+
   it('Data archive editor - macros', () => {
     cy.testid('WidgetIconPanel_archive').click();
     cy.contains('Album').click();

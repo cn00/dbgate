@@ -133,6 +133,7 @@
   <FormSelectField
     options={types.filter(x => x.directions.includes(direction))}
     name={storageTypeField}
+    data-testid={`SourceTargetConfig_storageType_${direction}`}
     label={_t('importExport.storageType', { defaultMessage: "Storage type" })}
     isNative={true}
   />
@@ -156,17 +157,20 @@
     {#if direction == 'target'}
       <FormCheckboxField
         name={`exportToZipFile`}
+        data-testid="SourceTargetConfig_exportToZipFile"
         label={_t('importExport.exportToZipFile', { defaultMessage: 'Export to ZIP file' })}
       />
       {#if $values.exportToZipFile}
         <FormCheckboxField
           name={`createZipFileInArchive`}
+          data-testid="SourceTargetConfig_createZipFileInArchive"
           label={_t('importExport.createZipFileInArchive', { defaultMessage: 'Create ZIP file in archive' })}
         />
 
         <FormTextField
           label={_t('importExport.exportToZipArchive', { defaultMessage: 'Output ZIP archive' })}
-          name={archiveFolderField}
+          name="exportToZipFileName"
+          data-testid="SourceTargetConfig_exportToZipFileName"
           placeholder={'zip-archive-yyyy-mm-dd-hh-mm-ss.zip'}
         />
       {/if}

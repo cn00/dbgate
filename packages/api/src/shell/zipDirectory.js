@@ -13,11 +13,19 @@ function zipDirectory(inputDirectory, outputFile) {
   return new Promise((resolve, reject) => {
     const output = fs.createWriteStream(outputFile);
     const archive = new ZipArchive({ zlib: { level: 9 } }); // level: 9 => best compression
+    let failed = false;
 
     // Listen for all archive data to be written
     output.on('close', () => {
+      if (failed) return;
       logger.info(`DBGM-00072 ZIP file created (${archive.pointer()} total bytes)`);
       resolve();
+    });
+
+    output.on('error', err => {
+      failed = true;
+      archive.abort();
+      reject(err);
     });
 
     archive.on('warning', err => {
@@ -25,6 +33,8 @@ function zipDirectory(inputDirectory, outputFile) {
     });
 
     archive.on('error', err => {
+      failed = true;
+      output.destroy();
       logger.error(extractErrorLogData(err), `DBGM-00074 Error while creating ZIP: ${err.message}`);
       reject(err);
     });

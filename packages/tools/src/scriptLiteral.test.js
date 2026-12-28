@@ -1,5 +1,5 @@
 const { jsonToScriptLiteral } = require('./packageTools');
-const { ScriptWriterJavaScript } = require('./ScriptWriter');
+const { ScriptWriterJavaScript, ScriptWriterEval } = require('./ScriptWriter');
 
 // GHSA-3c4w-gp54-phvr: a "__proto__" key of a JSON script is an own property after JSON.parse, so the
 // path checks of the request do not see what is under it. Written into the generated script as an
@@ -94,4 +94,49 @@ describe('ScriptWriterJavaScript', () => {
       expect(received.fileName).toBeUndefined();
     });
   });
+
+  test('finalizes pending files before creating a ZIP', async () => {
+    const calls = [];
+    const writer = new ScriptWriterJavaScript();
+    writer.zipDirectory('.', 'export.zip');
+    const run = new Function('dbgateApi', `return (async () => { ${writer.getScript()} })();`);
+    await run({
+      finalizer: { run: async () => calls.push('finalize') },
+      zipDirectory: async () => calls.push('zip'),
+    });
+    expect(calls).toEqual(['finalize', 'zip']);
+  });
+});
+
+test('evaluated ZIP commands finalize pending files first', async () => {
+  const calls = [];
+  const writer = new ScriptWriterEval(
+    {
+      finalizer: { run: async () => calls.push('finalize') },
+      zipDirectory: async () => calls.push('zip'),
+    },
+    null,
+    null,
+    'run'
+  );
+  await writer.zipDirectory('.', 'archive:export.zip');
+  expect(calls).toEqual(['finalize', 'zip']);
+});
+
+test.each(['JavaScript', 'Eval'])('%s ZIP command stops if finalization fails', async kind => {
+  const zipDirectory = jest.fn();
+  const api = {
+    finalizer: { run: async () => { throw new Error('finalization failed'); } },
+    zipDirectory,
+  };
+  if (kind === 'JavaScript') {
+    const writer = new ScriptWriterJavaScript();
+    writer.zipDirectory('.', 'export.zip');
+    const run = new Function('dbgateApi', `return (async () => { ${writer.getScript()} })();`);
+    await expect(run(api)).rejects.toThrow('finalization failed');
+  } else {
+    const writer = new ScriptWriterEval(api, null, null, 'run');
+    await expect(writer.zipDirectory('.', 'export.zip')).rejects.toThrow('finalization failed');
+  }
+  expect(zipDirectory).not.toHaveBeenCalled();
 });

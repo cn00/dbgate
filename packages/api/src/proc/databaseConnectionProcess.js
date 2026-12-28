@@ -72,11 +72,12 @@ async function checkedAsyncCall(promise) {
 }
 
 let loadingModel = false;
+let readyForSyncModel = false;
 let queuedSyncModelFullRefresh = null;
 
 function finishLoadingModel() {
   loadingModel = false;
-  if (queuedSyncModelFullRefresh != null) {
+  if (readyForSyncModel && queuedSyncModelFullRefresh != null) {
     const isFullRefresh = queuedSyncModelFullRefresh;
     queuedSyncModelFullRefresh = null;
     handleSyncModel({ isFullRefresh });
@@ -129,7 +130,7 @@ async function handleIncrementalRefresh(forceSend) {
 }
 
 function handleSyncModel({ isFullRefresh }) {
-  if (loadingModel) {
+  if (!readyForSyncModel || loadingModel) {
     queuedSyncModelFullRefresh = queuedSyncModelFullRefresh || !!isFullRefresh;
     return;
   }
@@ -177,16 +178,18 @@ async function handleConnect({ connection, structure, globalSettings }) {
   );
   dbhan.feedback = feedback => setStatus({ feedback });
   await checkedAsyncCall(readVersion());
+  readyForSyncModel = true;
   if (structure) {
     analysedStructure = structure;
     handleIncrementalRefresh(true);
   } else {
     handleFullRefresh();
   }
+  if (!loadingModel) finishLoadingModel();
 
   if (extractBoolSettingsValue(globalSettings, 'connection.autoRefresh', false)) {
     setInterval(
-      handleIncrementalRefresh,
+      () => handleSyncModel({ isFullRefresh: false }),
       extractIntSettingsValue(globalSettings, 'connection.autoRefreshInterval', 30, 3, 3600) * 1000
     );
   }
