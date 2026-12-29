@@ -130,6 +130,23 @@ test('exports DuckDB tables into the source schema', async () => {
   }
 });
 
+test('exports when the database catalog and source schema have the same name', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
+  const fileName = path.join(dir, 'spm.duckdb');
+  try {
+    await write(duckdbWriter({ fileName, tableName: 'employee', schemaName: 'spm' }));
+    const dbhan = await driver.connect({ databaseFile: fileName });
+    try {
+      const result = await dbhan.client.runAndReadAll('SELECT count(*) AS count FROM "spm"."spm".employee');
+      assert.equal(result.getRowObjects()[0].count, 1n);
+    } finally {
+      await driver.close(dbhan);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('exports temporal and boolean values through the appender', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
   const fileName = path.join(dir, 'data.duckdb');

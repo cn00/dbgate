@@ -151,22 +151,26 @@ class FileWriter extends Writable {
     const connection = this.dbhan.client;
     if (this.format === 'sqlite') {
       await connection.run(`ATTACH ${quoteString(this.fileName)} AS output (TYPE SQLITE)`);
-    } else if (this.schemaName) {
-      await connection.run(`CREATE SCHEMA IF NOT EXISTS ${quoteIdentifier(this.schemaName)}`);
+      this.catalogName = 'output';
+      this.schemaName = 'main';
+    } else {
+      const databaseResult = await connection.runAndReadAll('SELECT current_database() AS name');
+      this.catalogName = databaseResult.getRowObjects()[0].name;
+      this.schemaName = this.schemaName || 'main';
+      await connection.run(
+        `CREATE SCHEMA IF NOT EXISTS ${quoteIdentifier(this.catalogName)}.${quoteIdentifier(this.schemaName)}`
+      );
     }
-    const schema = this.format === 'sqlite'
-      ? 'output.main'
-      : this.schemaName
-        ? quoteIdentifier(this.schemaName)
-        : '';
-    this.target = `${schema ? `${schema}.` : ''}${quoteIdentifier(this.tableName)}`;
+    this.target = `${quoteIdentifier(this.catalogName)}.${quoteIdentifier(this.schemaName)}.${quoteIdentifier(
+      this.tableName
+    )}`;
     const columns = this.columns.map(col => `${quoteIdentifier(col.columnName)} ${columnType(col, this.format)}`);
     await connection.run(`CREATE TABLE ${this.target} (${columns.join(', ')})`);
     await connection.run('BEGIN TRANSACTION');
     this.appender = await connection.createAppender(
       this.tableName,
-      this.format === 'sqlite' ? 'main' : this.schemaName,
-      this.format === 'sqlite' ? 'output' : null
+      this.schemaName,
+      this.catalogName
     );
     const duckdb = require('@duckdb/node-api');
     this.chunkWriter = duckdb.DuckDBDataChunkWriter.forAppender(this.appender, {
