@@ -21,6 +21,11 @@
     database: $coninfo?.useSeparateSchemas ? `${$values[databaseName]}::${$values[schemaName]}` : $values[databaseName],
   });
 
+  const objectName = x => {
+    const schema = x.schemaName || $values[schemaName];
+    return schema ? `${schema}.${x.pureName}` : x.pureName;
+  };
+
   $: tablesOptions = _.compact([
     ...($dbinfo?.tables || []),
     ...($dbinfo?.views || []),
@@ -29,13 +34,38 @@
   ])
     .filter(x => !$values[schemaName] || x.schemaName == $values[schemaName])
     .map(x => ({
-      value: x.pureName,
-      label: x.pureName,
+      value: objectName(x),
+      label: objectName(x),
+      pureName: x.pureName,
     }));
+  $: tableSelectionOptions = [
+    ...($values[name] || [])
+      .filter(value => !tablesOptions.some(option => option.value == value))
+      .map(value => ({ value, label: value })),
+    ...tablesOptions,
+  ];
+
+  $: if ($values[schemaName] && ($values[name] || []).some(value => !value.includes('.'))) {
+    const renamed = {};
+    const normalized = ($values[name] || []).map(value => {
+      if (value.includes('.')) return value;
+      const match = tablesOptions.find(option => option.pureName == value);
+      if (!match) return value;
+      for (const prefix of ['targetName', 'columns', 'actionType', 'sourceFile']) {
+        const oldKey = `${prefix}_${value}`;
+        const newKey = `${prefix}_${match.value}`;
+        if ($values[oldKey] !== undefined) renamed[newKey] = $values[oldKey];
+      }
+      return match.value;
+    });
+    if (normalized.some((value, index) => value != $values[name][index]) || Object.keys(renamed).length) {
+      values.update(current => ({ ...current, ...renamed, [name]: normalized }));
+    }
+  }
 </script>
 
 <div class="wrapper">
-  <FormSelectField {...$$restProps} {name} options={tablesOptions} isMulti templateProps={{ noMargin: true }} />
+  <FormSelectField {...$$restProps} {name} options={tableSelectionOptions} isMulti templateProps={{ noMargin: true }} />
 
   <div>
     {#each ['tables', 'views', 'matviews', 'collections'] as field}
@@ -47,7 +77,7 @@
           on:click={() =>
             setFieldValue(
               name,
-              _.compact(_.uniq([...($values[name] || []), ...($dbinfo[field]?.map(x => x.pureName) || [])]))
+              _.compact(_.uniq([...($values[name] || []), ...($dbinfo[field]?.map(objectName) || [])]))
             )}
         />
       {/if}

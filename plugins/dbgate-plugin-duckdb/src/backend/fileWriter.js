@@ -137,7 +137,7 @@ class FileWriter extends Writable {
     }
     this.fileName = fileName;
     this.tableName = format === 'parquet' ? 'export_data' : tableName;
-    this.schemaName = schemaName || null;
+    this.schemaName = format === 'sqlite' ? null : schemaName || null;
     this.format = format;
     this.requireFixedStructure = true;
   }

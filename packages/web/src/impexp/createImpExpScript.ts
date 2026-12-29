@@ -8,16 +8,31 @@ import { findFileFormat } from '../plugins/fileformats';
 import { getCurrentConfig, getExtensions } from '../stores';
 import { getVolatileRemapping } from '../utility/api';
 
+function splitSourceName(source, defaultSchema) {
+  const separator = source.indexOf('.');
+  if (separator > 0) {
+    return {
+      schemaName: source.substring(0, separator),
+      pureName: source.substring(separator + 1),
+    };
+  }
+  return { schemaName: defaultSchema, pureName: source };
+}
+
 export function getTargetName(extensions, source, values) {
   const key = `targetName_${source}`;
   if (values[key]) return values[key];
+  const { pureName } =
+    values.sourceStorageType == 'database'
+      ? splitSourceName(source, values.sourceSchemaName)
+      : { pureName: source };
   const format = findFileFormat(extensions, values.targetStorageType);
   if (format) {
-    const res = format.getDefaultOutputName ? format.getDefaultOutputName(source, values) : null;
+    const res = format.getDefaultOutputName ? format.getDefaultOutputName(pureName, values) : null;
     if (res) return res;
-    return `${source}.${format.extension}`;
+    return `${pureName}.${format.extension}`;
   }
-  return source;
+  return pureName;
 }
 
 function extractFormatApiParameters(values, direction, format) {
@@ -127,7 +142,7 @@ function getSourceExpr(extensions, sourceName, values, sourceConnection, sourceD
           connection: sourceConnection,
         };
   if (sourceStorageType == 'database') {
-    const fullName = { schemaName: values.sourceSchemaName, pureName: sourceName };
+    const fullName = splitSourceName(sourceName, values.sourceSchemaName);
     return [
       'tableReader',
       {
@@ -219,7 +234,11 @@ function getTargetExpr(extensions, sourceName, values, targetConnection, targetD
         };
   const format = findFileFormat(extensions, targetStorageType);
   if (format && format.writerFunc) {
-    const outputParams = format.getOutputParams && format.getOutputParams(sourceName, values);
+    const sourceInfo =
+      values.sourceStorageType == 'database'
+        ? splitSourceName(sourceName, values.sourceSchemaName)
+        : { schemaName: null, pureName: sourceName };
+    const outputParams = format.getOutputParams && format.getOutputParams(sourceName, values, sourceInfo);
     return [
       format.writerFunc,
       {

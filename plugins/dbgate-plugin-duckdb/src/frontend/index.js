@@ -23,10 +23,13 @@ export default {
       name: format === 'sqlite' ? 'SQLite' : 'DuckDB',
       writerFunc: `${format}Writer@dbgate-plugin-duckdb`,
       getDefaultOutputName: sourceName => sourceName,
-      getOutputParams: (sourceName, values) => ({
+      getOutputParams: (sourceName, values, sourceInfo) => ({
         fileName: getOutputFileName(sourceName, values, format),
-        tableName: values[`targetName_${sourceName}`] || sourceName,
-        schemaName: values.sourceSchemaName,
+        tableName:
+          format === 'sqlite' && sourceInfo?.schemaName
+            ? `${sourceInfo.schemaName}_${values[`targetName_${sourceName}`] || sourceInfo.pureName || sourceName}`
+            : values[`targetName_${sourceName}`] || sourceInfo?.pureName || sourceName,
+        schemaName: sourceInfo?.schemaName || values.sourceSchemaName,
       }),
     })),
   ],

@@ -105,6 +105,12 @@
 
   $: sourceEngine = $sourceConnectionInfo?.engine;
   $: sourceList = $values.sourceList;
+  const parseSourceName = source => {
+    const separator = source.indexOf('.');
+    return separator > 0
+      ? { schemaName: source.substring(0, separator), pureName: source.substring(separator + 1) }
+      : { schemaName: $values.sourceSchemaName, pureName: source };
+  };
 
   let targetEditKey = 0;
   export let progressHolder = null;
@@ -299,10 +305,15 @@
             {@const columnCount = ($values[`columns_${row}`] || []).filter(x => !x.skip).length}
             <Link
               onClick={() => {
-                const targetNameLower = ($values[`targetName_${row}`] || row)?.toLowerCase();
+                const targetNameLower = ($values[`targetName_${row}`] || getTargetName($extensions, row, $values))?.toLowerCase();
+                const sourceInfo = parseSourceName(row);
                 showModal(ColumnMapModal, {
                   initialValue: $values[`columns_${row}`],
-                  sourceTableInfo: $sourceDbinfo?.tables?.find(x => x.pureName?.toLowerCase() == row?.toLowerCase()),
+                  sourceTableInfo: [...($sourceDbinfo?.tables || []), ...($sourceDbinfo?.views || [])].find(
+                    x =>
+                      x.pureName?.toLowerCase() == sourceInfo.pureName?.toLowerCase() &&
+                      (!sourceInfo.schemaName || x.schemaName == sourceInfo.schemaName)
+                  ),
                   targetTableInfo: $targetDbinfo?.tables?.find(x => x.pureName?.toLowerCase() == targetNameLower),
                   onConfirm: value => {
                     setFieldValue(`columns_${row}`, value);
