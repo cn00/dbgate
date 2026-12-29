@@ -35,10 +35,27 @@
 
   $: $effect;
 
-  const handleRunnerDone = async () => {
-    const resp = await apiCall('runners/files', { runid: runnerId });
-    files = resp;
+  let refreshPending = false;
+  let refreshRequested = false;
+  const refreshFiles = async () => {
+    if (refreshPending) {
+      refreshRequested = true;
+      return;
+    }
+    refreshPending = true;
+    try {
+      const resp = await apiCall('runners/files', { runid: runnerId });
+      if (Array.isArray(resp)) files = resp;
+    } finally {
+      refreshPending = false;
+      if (refreshRequested) {
+        refreshRequested = false;
+        refreshFiles();
+      }
+    }
   };
+
+  const handleRunnerDone = () => refreshFiles();
 
   async function downloadFile(row) {
     if (!electron) {

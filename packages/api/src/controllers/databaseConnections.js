@@ -206,6 +206,17 @@ module.exports = {
     const { progressName } = progressData;
     const { name, runid } = progressName;
     socket.emitOwned(socket.runnerOwnerKey(runid), `runner-progress-${runid}`, { ...progressData, progressName: name });
+    const rowCount = progressData.readRowCount ?? progressData.writtenRowCount;
+    runners.dispatchMessage(
+      runid,
+      progressData.status === 'running'
+        ? `Processing ${name}...`
+        : progressData.status === 'done'
+          ? `Finished ${name}`
+          : progressData.status === 'error'
+            ? { severity: 'error', message: `${name}: ${progressData.errorMessage || 'Failed'}` }
+            : `Processed ${rowCount} rows from ${name}`
+    );
   },
 
   handle_copyStreamError(conid, database, { copyStreamError }) {

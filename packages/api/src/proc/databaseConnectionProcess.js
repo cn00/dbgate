@@ -675,14 +675,17 @@ async function handleExecuteSessionQuery({ sesid, sql }) {
 }
 
 async function handleEvalJsonScript({ script, runid }) {
-  const directory = path.join(rundir(), runid);
-  fs.mkdirSync(directory);
+  activeScriptRuns += 1;
   const originalCwd = process.cwd();
+  let directoryChanged = false;
   let scriptError = null;
   let finalizerError = null;
 
   try {
+    const directory = path.join(rundir(), runid);
+    fs.mkdirSync(directory);
     process.chdir(directory);
+    directoryChanged = true;
 
     try {
       const evalWriter = new ScriptWriterEval(dbgateApi, requirePlugin, dbhan, runid);
@@ -723,7 +726,8 @@ async function handleEvalJsonScript({ script, runid }) {
       process.send({ msgtype: 'runnerDone', runid });
     }
   } finally {
-    process.chdir(originalCwd);
+    if (directoryChanged) process.chdir(originalCwd);
+    activeScriptRuns -= 1;
   }
 }
 
@@ -773,12 +777,14 @@ async function handleMessage({ msgtype, ...other }) {
   await handler(other);
 }
 
+let activeScriptRuns = 0;
+
 function start() {
   childProcessChecker();
 
   setInterval(async () => {
     const time = new Date().getTime();
-    if (time - lastPing > 40 * 1000) {
+    if (activeScriptRuns === 0 && time - lastPing > 40 * 1000) {
       logger.info(getLogInfo(), 'DBGM-00040 Database connection not alive, exiting');
       const driver = requireEngineDriver(storedConnection);
       await driver.close(dbhan);

@@ -134,6 +134,18 @@ module.exports = {
 
   handle_progress(runid, progressData) {
     socket.emitOwned(socket.runnerOwnerKey(runid), `runner-progress-${runid}`, progressData);
+    const { progressName } = progressData;
+    const rowCount = progressData.readRowCount ?? progressData.writtenRowCount;
+    this.dispatchMessage(
+      runid,
+      progressData.status === 'running'
+        ? `Processing ${progressName}...`
+        : progressData.status === 'done'
+          ? `Finished ${progressName}`
+          : progressData.status === 'error'
+            ? { severity: 'error', message: `${progressName}: ${progressData.errorMessage || 'Failed'}` }
+            : `Processed ${rowCount} rows from ${progressName}`
+    );
   },
 
   rejectRequest(runid, error) {
@@ -454,15 +466,26 @@ module.exports = {
       throw new Error('DBGM-00000 Invalid runid');
     }
     const directory = path.join(rundir(), runid);
-    const files = await fs.readdir(directory);
+    let files;
+    try {
+      files = await fs.readdir(directory);
+    } catch (error) {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    }
     const res = [];
     for (const file of files) {
-      const stat = await fs.stat(path.join(directory, file));
-      res.push({
-        name: file,
-        size: stat.size,
-        path: path.join(directory, file),
-      });
+      try {
+        const filePath = path.join(directory, file);
+        const stat = await fs.stat(filePath);
+        res.push({
+          name: file,
+          size: stat.size,
+          path: filePath,
+        });
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
     }
     return res;
   },

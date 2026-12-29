@@ -95,6 +95,12 @@ test('rejects duplicate table names rather than overwriting data', async () => {
 test('exports rows across multiple insert batches', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
   const fileName = path.join(dir, 'data.duckdb');
+  const originalSetImmediate = global.setImmediate;
+  let immediateCount = 0;
+  global.setImmediate = callback => {
+    immediateCount += 1;
+    return originalSetImmediate(callback);
+  };
   try {
     const rows = Array.from({ length: 2505 }, (_, id) => ({ id, title: `row-${id}` }));
     await write(duckdbWriter({ fileName, tableName: 'items' }), [
@@ -108,7 +114,9 @@ test('exports rows across multiple insert batches', async () => {
     } finally {
       await driver.close(dbhan);
     }
+    assert.ok(immediateCount > 0);
   } finally {
+    global.setImmediate = originalSetImmediate;
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -140,6 +140,7 @@ class FileWriter extends Writable {
     this.schemaName = format === 'sqlite' ? null : schemaName || null;
     this.format = format;
     this.requireFixedStructure = true;
+    this.rowCount = 0;
   }
 
   async initialize(header) {
@@ -183,6 +184,7 @@ class FileWriter extends Writable {
     this.chunkWriter.appendRow(
       this.columnNames.map(columnName => chunk[columnName])
     );
+    this.rowCount += 1;
   }
 
   _write(chunk, encoding, callback) {
@@ -197,6 +199,9 @@ class FileWriter extends Writable {
         await this.initialize(chunk);
       } else {
         this.append(chunk);
+        if (this.rowCount % 2048 === 0) {
+          await new Promise(resolve => setImmediate(resolve));
+        }
       }
     };
     work().then(() => callback(), callback);
