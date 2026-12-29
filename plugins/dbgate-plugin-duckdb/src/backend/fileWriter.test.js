@@ -92,6 +92,63 @@ test('rejects duplicate table names rather than overwriting data', async () => {
   }
 });
 
+test('exports rows across multiple insert batches', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
+  const fileName = path.join(dir, 'data.duckdb');
+  try {
+    const rows = Array.from({ length: 2505 }, (_, id) => ({ id, title: `row-${id}` }));
+    await write(duckdbWriter({ fileName, tableName: 'items' }), [
+      { __isStreamHeader: true, columns: [{ columnName: 'id', dataType: 'bigint' }, { columnName: 'title' }] },
+      ...rows,
+    ]);
+    const dbhan = await driver.connect({ databaseFile: fileName });
+    try {
+      const result = await dbhan.client.runAndReadAll('SELECT count(*) AS count, min(id) AS first, max(id) AS last FROM items');
+      assert.deepEqual(result.getRowObjects()[0], { count: 2505n, first: 0n, last: 2504n });
+    } finally {
+      await driver.close(dbhan);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('exports temporal and boolean values through the appender', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
+  const fileName = path.join(dir, 'data.duckdb');
+  try {
+    await write(duckdbWriter({ fileName, tableName: 'items' }), [
+      {
+        __isStreamHeader: true,
+        columns: [
+          { columnName: 'day', dataType: 'date' },
+          { columnName: 'clock', dataType: 'time' },
+          { columnName: 'created', dataType: 'timestamp(6)' },
+          { columnName: 'enabled', dataType: 'boolean' },
+        ],
+      },
+      { day: '2026-12-29', clock: '12:13:14.123456', created: '2026-12-29 12:13:14.123456', enabled: true },
+    ]);
+    const dbhan = await driver.connect({ databaseFile: fileName });
+    try {
+      const result = await dbhan.client.runAndReadAll(
+        'SELECT CAST(day AS VARCHAR) AS "day", CAST(clock AS VARCHAR) AS clock, ' +
+          'CAST(created AS VARCHAR) AS created, enabled FROM items'
+      );
+      assert.deepEqual(result.getRowObjects()[0], {
+        day: '2026-12-29',
+        clock: '12:13:14.123456',
+        created: '2026-12-29 12:13:14.123456',
+        enabled: true,
+      });
+    } finally {
+      await driver.close(dbhan);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('reports source errors instead of exporting them as rows', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
   try {

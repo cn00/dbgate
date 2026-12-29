@@ -42,6 +42,93 @@ function normalizeValue(value) {
   return value;
 }
 
+function parseDecimal(value, type) {
+  const match = String(value).trim().match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+  if (!match) throw new Error(`DBGM-00000 Invalid decimal value: ${value}`);
+  const fraction = match[3] || '';
+  const extra = fraction.slice(type.scale);
+  if (extra && /[1-9]/.test(extra)) {
+    throw new Error(`DBGM-00000 Decimal value has more than ${type.scale} fractional digits: ${value}`);
+  }
+  const scaled = `${match[2]}${fraction.slice(0, type.scale).padEnd(type.scale, '0')}`;
+  return require('@duckdb/node-api').decimalValue(BigInt(`${match[1]}${scaled}`), type.width, type.scale);
+}
+
+function parseDateTime(value) {
+  const match = String(value).match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:\d{2})?$/
+  );
+  if (!match) return null;
+  return {
+    date: { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) },
+    time: {
+      hour: Number(match[4] || 0),
+      min: Number(match[5] || 0),
+      sec: Number(match[6] || 0),
+      micros: Number((match[7] || '').slice(0, 6).padEnd(6, '0')),
+    },
+    hasTime: match[4] != null,
+    timezone: match[8],
+  };
+}
+
+function appenderValue(value, type) {
+  const duckdb = require('@duckdb/node-api');
+  value = normalizeValue(value);
+  if (value == null) return null;
+
+  switch (type.typeId) {
+    case duckdb.DuckDBTypeId.BIGINT:
+      return BigInt(value);
+    case duckdb.DuckDBTypeId.DOUBLE:
+      return Number(value);
+    case duckdb.DuckDBTypeId.BOOLEAN:
+      if (typeof value === 'string') return !/^(false|0|no)$/i.test(value);
+      return Boolean(value);
+    case duckdb.DuckDBTypeId.VARCHAR:
+      return typeof value === 'string' ? value : String(value);
+    case duckdb.DuckDBTypeId.BLOB:
+      return value.bytes != null ? value : duckdb.blobValue(Buffer.from(value));
+    case duckdb.DuckDBTypeId.DECIMAL:
+      return parseDecimal(value, type);
+    case duckdb.DuckDBTypeId.DATE: {
+      const parsed = parseDateTime(value);
+      if (!parsed) throw new Error(`DBGM-00000 Invalid date value: ${value}`);
+      return duckdb.dateValue(parsed.date);
+    }
+    case duckdb.DuckDBTypeId.TIME: {
+      const match = String(value).match(/^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$/);
+      if (!match) throw new Error(`DBGM-00000 Invalid time value: ${value}`);
+      return duckdb.timeValue({
+        hour: Number(match[1]),
+        min: Number(match[2]),
+        sec: Number(match[3]),
+        micros: Number((match[4] || '').slice(0, 6).padEnd(6, '0')),
+      });
+    }
+    case duckdb.DuckDBTypeId.TIMESTAMP:
+    case duckdb.DuckDBTypeId.TIMESTAMP_TZ: {
+      const parsed = typeof value === 'string' ? parseDateTime(value) : null;
+      if (value instanceof Date) return type.typeId === duckdb.DuckDBTypeId.TIMESTAMP_TZ
+        ? duckdb.timestampTZValue(BigInt(value.getTime()) * 1000n)
+        : duckdb.timestampValue(BigInt(value.getTime()) * 1000n);
+      if (!parsed?.hasTime || parsed.timezone) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) throw new Error(`DBGM-00000 Invalid timestamp value: ${value}`);
+        const micros = BigInt(date.getTime()) * 1000n;
+        return type.typeId === duckdb.DuckDBTypeId.TIMESTAMP_TZ
+          ? duckdb.timestampTZValue(micros)
+          : duckdb.timestampValue(micros);
+      }
+      return type.typeId === duckdb.DuckDBTypeId.TIMESTAMP_TZ
+        ? duckdb.DuckDBTimestampTZValue.fromParts(parsed)
+        : duckdb.DuckDBTimestampValue.fromParts(parsed);
+    }
+    default:
+      return value;
+  }
+}
+
 class FileWriter extends Writable {
   constructor({ fileName, tableName, format }) {
     super({ objectMode: true });
@@ -68,8 +155,21 @@ class FileWriter extends Writable {
     const columns = this.columns.map(col => `${quoteIdentifier(col.columnName)} ${columnType(col, this.format)}`);
     await connection.run(`CREATE TABLE ${this.target} (${columns.join(', ')})`);
     await connection.run('BEGIN TRANSACTION');
-    this.statement = await connection.prepare(
-      `INSERT INTO ${this.target} VALUES (${this.columns.map(() => '?').join(', ')})`
+    this.appender = await connection.createAppender(
+      this.tableName,
+      this.format === 'sqlite' ? 'main' : null,
+      this.format === 'sqlite' ? 'output' : null
+    );
+    const duckdb = require('@duckdb/node-api');
+    this.chunkWriter = duckdb.DuckDBDataChunkWriter.forAppender(this.appender, {
+      converter: (value, type) => appenderValue(value, type),
+    });
+    this.columnNames = this.columns.map(column => column.columnName);
+  }
+
+  append(chunk) {
+    this.chunkWriter.appendRow(
+      this.columnNames.map(columnName => chunk[columnName])
     );
   }
 
@@ -84,9 +184,7 @@ class FileWriter extends Writable {
       if (!this.columns) {
         await this.initialize(chunk);
       } else {
-        this.statement.bind(this.columns.map(column => normalizeValue(chunk[column.columnName])));
-        await this.statement.run();
-        this.statement.clearBindings();
+        this.append(chunk);
       }
     };
     work().then(() => callback(), callback);
@@ -95,8 +193,10 @@ class FileWriter extends Writable {
   _final(callback) {
     const finish = async () => {
       if (!this.dbhan) throw new Error('DBGM-00000 Export received no column structure');
-      this.statement.destroySync();
-      this.statement = null;
+      this.chunkWriter.flush();
+      const appender = this.appender;
+      this.appender = null;
+      appender.closeSync();
       await this.dbhan.client.run('COMMIT');
       if (this.format === 'parquet') {
         await this.dbhan.client.run(`COPY ${this.target} TO ${quoteString(this.fileName)} (FORMAT PARQUET)`);
@@ -108,7 +208,7 @@ class FileWriter extends Writable {
   _destroy(error, callback) {
     const cleanup = async () => {
       try {
-        if (this.statement) this.statement.destroySync();
+        if (this.appender) this.appender.closeSync();
       } finally {
         if (this.dbhan) await driver.close(this.dbhan);
       }
