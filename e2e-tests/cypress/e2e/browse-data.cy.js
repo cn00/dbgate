@@ -36,8 +36,8 @@ describe('Data browser data', () => {
 
   for (const [format, fileName] of [
     ['parquet', 'Album.parquet'],
-    ['sqlite', 'data.sqlite'],
-    ['duckdb', 'data.duckdb'],
+    ['sqlite', 'MyChinook.sqlite'],
+    ['duckdb', 'MyChinook.duckdb'],
   ]) {
     it(`exports to ${format}`, () => {
       cy.contains('MySql-connection').click();

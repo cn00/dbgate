@@ -55,9 +55,12 @@ const fileFormat = {
 
   getOutputParams: (sourceName, values) => {
     if (values.target_excel_singleFile) {
+      const source = String(values.sourceDatabaseName || sourceName || 'export')
+        .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+        .replace(/[. ]+$/g, '');
       return {
         sheetName: values[`targetName_${sourceName}`] || sourceName,
-        fileName: 'data.xlsx',
+        fileName: `${source || 'export'}.xlsx`,
       };
     }
     return null;

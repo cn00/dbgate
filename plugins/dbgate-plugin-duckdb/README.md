@@ -19,7 +19,8 @@ Existing connections created in server mode must be edited and saved again to us
 ## Advanced export
 
 The DuckDB plugin provides Parquet, SQLite, and DuckDB output formats. Parquet creates one file per
-source; SQLite and DuckDB create one `data.sqlite` or `data.duckdb` file containing the mapped tables.
+source; SQLite and DuckDB create one file named after the source database (for example, `spm.sqlite` or
+`spm.duckdb`) containing the mapped tables. For sources without a database name, the source name is used.
 Table names must be distinct. SQLite export uses DuckDB's SQLite extension, which must be installed
 or available for DuckDB to download.
 

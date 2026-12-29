@@ -113,6 +113,23 @@ test('exports rows across multiple insert batches', async () => {
   }
 });
 
+test('exports DuckDB tables into the source schema', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
+  const fileName = path.join(dir, 'data.duckdb');
+  try {
+    await write(duckdbWriter({ fileName, tableName: 'items', schemaName: 'sales.performance' }));
+    const dbhan = await driver.connect({ databaseFile: fileName });
+    try {
+      const result = await dbhan.client.runAndReadAll('SELECT count(*) AS count FROM "sales.performance".items');
+      assert.equal(result.getRowObjects()[0].count, 1n);
+    } finally {
+      await driver.close(dbhan);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('exports temporal and boolean values through the appender', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbgate-file-export-'));
   const fileName = path.join(dir, 'data.duckdb');

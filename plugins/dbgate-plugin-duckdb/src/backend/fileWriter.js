@@ -130,13 +130,14 @@ function appenderValue(value, type) {
 }
 
 class FileWriter extends Writable {
-  constructor({ fileName, tableName, format }) {
+  constructor({ fileName, tableName, schemaName, format }) {
     super({ objectMode: true });
     if (!fileName || (format !== 'parquet' && !tableName)) {
       throw new Error('DBGM-00000 Export file and table names are required');
     }
     this.fileName = fileName;
     this.tableName = format === 'parquet' ? 'export_data' : tableName;
+    this.schemaName = schemaName || null;
     this.format = format;
     this.requireFixedStructure = true;
   }
@@ -150,14 +151,21 @@ class FileWriter extends Writable {
     const connection = this.dbhan.client;
     if (this.format === 'sqlite') {
       await connection.run(`ATTACH ${quoteString(this.fileName)} AS output (TYPE SQLITE)`);
+    } else if (this.schemaName) {
+      await connection.run(`CREATE SCHEMA IF NOT EXISTS ${quoteIdentifier(this.schemaName)}`);
     }
-    this.target = `${this.format === 'sqlite' ? 'output.main.' : ''}${quoteIdentifier(this.tableName)}`;
+    const schema = this.format === 'sqlite'
+      ? 'output.main'
+      : this.schemaName
+        ? quoteIdentifier(this.schemaName)
+        : '';
+    this.target = `${schema ? `${schema}.` : ''}${quoteIdentifier(this.tableName)}`;
     const columns = this.columns.map(col => `${quoteIdentifier(col.columnName)} ${columnType(col, this.format)}`);
     await connection.run(`CREATE TABLE ${this.target} (${columns.join(', ')})`);
     await connection.run('BEGIN TRANSACTION');
     this.appender = await connection.createAppender(
       this.tableName,
-      this.format === 'sqlite' ? 'main' : null,
+      this.format === 'sqlite' ? 'main' : this.schemaName,
       this.format === 'sqlite' ? 'output' : null
     );
     const duckdb = require('@duckdb/node-api');
