@@ -747,6 +747,35 @@ export function testEqualSqlObjects(a: SqlObjectInfo, b: SqlObjectInfo, opts: Db
   return a.createSql?.trim()?.toLowerCase() == b.createSql?.trim()?.toLowerCase();
 }
 
+function replaceTableInDatabase(db: DatabaseInfo, table: TableInfo, previousTable: TableInfo = null): DatabaseInfo {
+  if (!db) return db;
+
+  const tables = [...(db.tables || [])];
+  const matches = (candidate: TableInfo) =>
+    candidate &&
+    table &&
+    ((candidate.pairingId && table.pairingId && candidate.pairingId == table.pairingId) ||
+      (candidate.schemaName == table.schemaName && candidate.pureName == table.pureName));
+  let index = tables.findIndex(matches);
+  if (index < 0 && previousTable) {
+    index = tables.findIndex(
+      (candidate: TableInfo) =>
+        candidate &&
+        ((candidate.pairingId && previousTable.pairingId && candidate.pairingId == previousTable.pairingId) ||
+          (candidate.schemaName == previousTable.schemaName && candidate.pureName == previousTable.pureName))
+    );
+  }
+
+  if (table) {
+    if (index >= 0) tables[index] = table;
+    else tables.push(table);
+  } else if (index >= 0) {
+    tables.splice(index, 1);
+  }
+
+  return { ...db, tables };
+}
+
 export function createAlterTablePlan(
   oldTable: TableInfo,
   newTable: TableInfo,
@@ -755,7 +784,9 @@ export function createAlterTablePlan(
   wholeNewDb: DatabaseInfo,
   driver: EngineDriver
 ): AlterPlan {
-  const plan = new AlterPlan(wholeOldDb, wholeNewDb, driver.dialect, opts);
+  const oldDb = replaceTableInDatabase(wholeOldDb, oldTable);
+  const newDb = replaceTableInDatabase(wholeNewDb, newTable, oldTable);
+  const plan = new AlterPlan(oldDb, newDb, driver.dialect, opts);
   if (oldTable == null) {
     plan.createTable(newTable);
     planTablePreload(plan, null, newTable);

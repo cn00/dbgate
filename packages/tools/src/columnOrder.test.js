@@ -153,4 +153,26 @@ describe('column order in alter table plan', () => {
   test('no moves without checkColumnOrder option', () => {
     expect(getPlan([id, c, a, b], true, {}).operations).toEqual([]);
   });
+
+  test('uses edited table definitions for unsupported column changes', () => {
+    const editedTable = {
+      ...oldTable,
+      columns: oldTable.columns.map(column =>
+        column.columnName == 'a' ? { ...column, dataType: 'varchar' } : column
+      ),
+    };
+    const storedTable = JSON.parse(JSON.stringify(oldTable));
+    delete storedTable.pairingId;
+    storedTable.columns.forEach(column => delete column.pairingId);
+    const db = { tables: [storedTable], views: [], procedures: [], functions: [], triggers: [], matviews: [] };
+    const driver = createDriver(false);
+    driver.dialect.changeColumn = false;
+
+    const plan = createAlterTablePlan(oldTable, editedTable, {}, db, db, driver);
+
+    expect(plan.operations).toHaveLength(1);
+    expect(plan.operations[0].operationType).toBe('recreateTable');
+    expect(plan.operations[0].oldTable.columns.find(column => column.columnName == 'a').dataType).toBe('int');
+    expect(plan.operations[0].newTable.columns.find(column => column.columnName == 'a').dataType).toBe('varchar');
+  });
 });
