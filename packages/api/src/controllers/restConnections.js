@@ -10,6 +10,8 @@ const {
 } = require('dbgate-rest');
 
 async function connectRestConnection(conid) {
+  // Standalone export runners load this controller without the API startup sequence.
+  if (!connections.datastore && !connections.portalConnections) await connections._init();
   const connection = await connections.getCore({ conid });
   if (!connection) {
     throw new Error(`DBGM-00000 REST connection "${conid}" not found`);

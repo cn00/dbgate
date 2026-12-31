@@ -121,7 +121,7 @@ export function extractShellHostConnection(connection, database) {
 }
 
 async function getConnection(extensions, storageType, conid, database) {
-  if (storageType == 'database' || storageType == 'query' || storageType == 'rest') {
+  if (storageType == 'database' || storageType == 'query') {
     const conn = await getConnectionInfo({ conid });
     const driver = findEngineDriver(conn, extensions);
     const connection = extractShellConnection(conn, database);
@@ -167,7 +167,6 @@ function getSourceExpr(extensions, sourceName, values, sourceConnection, sourceD
     return [
       'restDataReader',
       {
-        ...connectionParams,
         conid: values.sourceConnectionId,
         endpoint: values.sourceRestEndpoint,
         parameters: values.sourceRestParameters || {},

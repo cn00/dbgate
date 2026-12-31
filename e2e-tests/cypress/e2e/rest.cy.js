@@ -44,6 +44,34 @@ describe('REST API connections', () => {
     cy.contains('Export advanced...').should('be.visible');
   });
 
+  it('starts advanced export with a REST connection ID and handles a late cancellation', () => {
+    cy.intercept('POST', '**/runners/start', {
+      delay: 500,
+      body: { runid: '11111111-2222-4333-8444-555555555555' },
+    }).as('startExport');
+    cy.intercept('POST', '**/runners/cancel', {
+      delay: 300,
+      body: { state: 'ok', alreadyStopped: true },
+    }).as('cancelExport');
+    cy.contains('REST OData').click();
+    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
+    cy.contains('Export').trigger('mousemove');
+    cy.contains('Export advanced...').click();
+    cy.testid('SourceTargetConfig_storageType_target').select('csv');
+    cy.testid('ImportExportTab_executeButton').click();
+    cy.wait('@startExport').then(({ request }) => {
+      const { commands, packageNames } = request.body.script;
+      const reader = commands.find(cmd => cmd.functionName === 'restDataReader');
+      expect(reader.props.conid).to.be.a('string').and.not.be.empty;
+      expect(reader.props).not.to.have.property('connection');
+      expect(packageNames).not.to.include('rest');
+    });
+    cy.testid('ImportExportTab_stopButton').should('not.have.class', 'disabled').dblclick();
+    cy.wait('@cancelExport');
+    cy.testid('ImportExportTab_executeButton').should('be.visible');
+    cy.get('@cancelExport.all').should('have.length', 1);
+  });
+
   it('shows OData entity sets as tables when API info has no parsed metadata', () => {
     cy.intercept('POST', '**/rest-connections/get-api-info', {
       categories: [

@@ -49,3 +49,16 @@ describe('REST Axios response serialization', () => {
     ).toBe('DBGM-00000 HTTP 400 (0x80060888) Skip Clause is not supported in CRM');
   });
 });
+
+test('REST export initializes the local connection store before lookup in a fresh runner', async () => {
+  const connections = require('./connections');
+  const init = jest.spyOn(connections, '_init').mockResolvedValue(undefined);
+  const lookup = jest.spyOn(connections, 'getCore').mockResolvedValue(null);
+  try {
+    await expect(restConnections.getApiInfo({ conid: 'missing' })).rejects.toThrow('not found');
+    expect(init.mock.invocationCallOrder[0]).toBeLessThan(lookup.mock.invocationCallOrder[0]);
+  } finally {
+    init.mockRestore();
+    lookup.mockRestore();
+  }
+});
