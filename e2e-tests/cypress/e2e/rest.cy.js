@@ -5,9 +5,24 @@ Cypress.on('uncaught:exception', err => {
 });
 
 beforeEach(() => {
-  cy.visit('http://localhost:3000');
   cy.viewport(1250, 900);
+  cy.visit('http://localhost:3000');
+  cy.testid('TabsPanel_buttonNewObject', { timeout: 60000 }).should('be.visible');
 });
+
+function getAdvancedExportItem() {
+  // REST columns come from the entity model. No SQL database is attached to this fixture.
+  cy.intercept('POST', '**/database-connections/structure', { body: {} });
+  cy.testid('RestApiContentWidget_entitySet_Users').should('be.visible').rightclick();
+  cy.testid('DropDownMenu-container-0').contains('a', 'Export').click();
+  return cy.testid('DropDownMenu-container-1').contains('a', 'Export advanced...');
+}
+
+function openAdvancedExport() {
+  getAdvancedExportItem().click();
+  cy.testid('SourceTargetConfig_storageType_source').should('have.value', 'rest');
+  cy.testid('ImportExportConfigurator_columns_Users').should('be.visible');
+}
 
 describe('REST API connections', () => {
   it('GraphQL test', () => {
@@ -39,9 +54,7 @@ describe('REST API connections', () => {
 
   it('offers export formats for OData entity sets', () => {
     cy.contains('REST OData').click();
-    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
-    cy.contains('Export').trigger('mousemove');
-    cy.contains('Export advanced...').should('be.visible');
+    getAdvancedExportItem().should('be.visible');
   });
 
   it('selects multiple OData tables and exports each GET endpoint once', () => {
@@ -58,10 +71,7 @@ describe('REST API connections', () => {
     });
     cy.intercept('POST', '**/runners/start', { body: { errorMessage: 'Stopped before export' } }).as('startMulti');
     cy.contains('REST OData').click();
-    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
-    cy.contains('Export').trigger('mousemove');
-    cy.contains('Export advanced...').click();
-    cy.testid('ImportExportConfigurator_columns_Users').should('be.visible');
+    openAdvancedExport();
     cy.testid('SourceTargetConfig_storageType_target').select('duckdb');
     cy.testid('SourceTargetConfig_exportConcurrency').should('have.value', '5').select('2');
     cy.testid('FormTablesSelect_removeAll').click();
@@ -92,9 +102,7 @@ describe('REST API connections', () => {
       body: { state: 'ok', alreadyStopped: true },
     }).as('cancelExport');
     cy.contains('REST OData').click();
-    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
-    cy.contains('Export').trigger('mousemove');
-    cy.contains('Export advanced...').click();
+    openAdvancedExport();
     cy.testid('SourceTargetConfig_storageType_target').select('csv');
     cy.testid('ImportExportTab_executeButton').click();
     cy.wait('@startExport').then(({ request }) => {
@@ -113,9 +121,7 @@ describe('REST API connections', () => {
   it('keeps the DataGrid filter in advanced export column mappings', () => {
     cy.intercept('POST', '**/runners/start', { body: { errorMessage: 'Test stopped before export' } }).as('startFiltered');
     cy.contains('REST OData').click();
-    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
-    cy.contains('Export').trigger('mousemove');
-    cy.contains('Export advanced...').click();
+    openAdvancedExport();
     cy.contains('(copy from source)').click();
     cy.testid('DataFilterControl_input_columnMap_0').type('>=2').blur();
     cy.get('#myModal input[value="OK"]').click();
@@ -157,9 +163,7 @@ describe('REST API connections', () => {
     cy.wait('@odataInfo');
     cy.testid('RestApiContentWidget_entitySet_Users').should('be.visible');
     cy.testid('RestApiContentWidget_categories').should('not.exist');
-    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
-    cy.contains('Export').trigger('mousemove');
-    cy.contains('Export advanced...').click();
+    openAdvancedExport();
     cy.testid('ImportExportConfigurator_columns_Users').click();
     cy.wait('@odataMetadata').its('request.body.endpoint').should('eq', '/$metadata');
     cy.testid('ColumnMapModal_sourceName').should('have.text', 'name');
@@ -204,9 +208,7 @@ describe('REST API connections', () => {
     cy.testid('RestApiContentWidget_expand_Users').click();
     cy.testid('RestApiContentWidget_column_Users_id').should('contain.text', 'id');
     cy.testid('RestApiContentWidget_column_Users_name').should('contain.text', 'name');
-    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
-    cy.contains('Export').trigger('mousemove');
-    cy.contains('Export advanced...').click();
+    openAdvancedExport();
     cy.testid('ImportExportConfigurator_columns_Users').click();
     cy.testid('ColumnMapModal_sourceName').should('have.length', 2).first().should('have.text', 'id');
     cy.testid('ColumnMapModal_sourceName').last().should('have.text', 'name');
@@ -517,9 +519,7 @@ describe('Advanced Export settings', () => {
       body: { hours: 48, minutes: 30, gib: 10 },
     }).as('configureExports');
     cy.contains('REST OData').click();
-    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
-    cy.contains('Export').trigger('mousemove');
-    cy.contains('Export advanced...').click();
+    openAdvancedExport();
     cy.testid('ImportExportTab_advanced').click();
     cy.testid('ExportSettings_hours').should('have.value', '24').clear().type('48');
     cy.testid('ExportSettings_apply').click();
