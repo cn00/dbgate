@@ -8,9 +8,9 @@
   import CloseSearchButton from '../buttons/CloseSearchButton.svelte';
   import FontIcon from '../icons/FontIcon.svelte';
   import { chevronExpandIcon } from '../icons/expandIcons';
-  import { parseODataMetadataDocument, type ODataMetadataDocument } from 'dbgate-rest';
+  import type { ODataMetadataDocument } from 'dbgate-rest';
+  import { getEntitySetColumns, fetchODataMetadata } from '../utility/odataMetadata';
   import { filterName, filterNameCompoud } from 'dbgate-tools';
-  import { apiCall } from '../utility/api';
   import { _t } from '../translations';
   import { databaseObjectAppObjectSearchSettings, getDatabaseObjectAppObjectSearchSettings } from '../stores';
   import DropDownButton from '../buttons/DropDownButton.svelte';
@@ -182,17 +182,8 @@
     metadataLoading = true;
     metadataError = '';
     try {
-      const response = await apiCall('rest-connections/execute', {
-        conid: requestConid,
-        server: server || definition?.servers?.[0]?.url,
-        endpoint: '/$metadata',
-        method: 'GET',
-        parameters: {},
-      });
+      const parsed = await fetchODataMetadata(requestConid, server || definition?.servers?.[0]?.url);
       if (requestConid !== conid || generation !== metadataGeneration) return;
-      if (response?.errorMessage) throw new Error(response.errorMessage);
-      if (typeof response?.data !== 'string') throw new Error('Invalid OData metadata response');
-      const parsed = parseODataMetadataDocument(response.data);
       if (!Object.keys(parsed.entityTypes).length) throw new Error('No entity types found in OData metadata');
       if (!Object.values(parsed.entityTypes).some(type => Array.isArray(type.properties))) {
         throw new Error(
@@ -209,21 +200,6 @@
     } finally {
       if (requestConid === conid && generation === metadataGeneration) metadataLoading = false;
     }
-  }
-
-  function getEntitySetColumns(entitySetName: string, metadata: ODataMetadataDocument | null) {
-    const entitySets = metadata?.entitySets || {};
-    const entityTypes = metadata?.entityTypes || {};
-    const entitySet = entitySets[entitySetName];
-    const entityTypeReference = String(entitySet?.entityType || entitySetName).toLowerCase();
-    let entityType = entityTypes[entitySet?.entityType];
-    if (!entityType) {
-      entityType = Object.values(entityTypes).find((item: any) =>
-        String(item.fullTypeName).toLowerCase() === entityTypeReference ||
-        String(item.typeName).toLowerCase() === entityTypeReference.split('.').pop()
-      );
-    }
-    return entityType?.properties || [];
   }
 
   function mapEdmType(edmType: string) {
@@ -265,15 +241,14 @@
         );
       },
       {
-        onClick: async () => {
-          if (!getEntitySetColumns(endpoint.name, metadata).length) await loadMetadata();
+        onClick: () => {
           openImportExportTab({
             sourceStorageType: 'rest',
             sourceConnectionId: conid,
             sourceDatabaseName: '_api_database_',
             sourceList: [endpoint.name],
             sourceRestEndpoint: endpoint.path,
-            sourceRestColumns: getEntitySetColumns(endpoint.name, metadata).map(property => ({
+            sourceRestColumns: getEntitySetColumns(endpoint.name, fetchedMetadata).map(property => ({
               columnName: property.name,
               dataType: property.type,
             })),

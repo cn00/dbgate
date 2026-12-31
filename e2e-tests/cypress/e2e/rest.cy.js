@@ -119,6 +119,15 @@ describe('REST API connections', () => {
     cy.wait('@odataInfo');
     cy.testid('RestApiContentWidget_entitySet_Users').should('be.visible');
     cy.testid('RestApiContentWidget_categories').should('not.exist');
+    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
+    cy.contains('Export').trigger('mousemove');
+    cy.contains('Export advanced...').click();
+    cy.testid('ImportExportConfigurator_columns_Users').click();
+    cy.wait('@odataMetadata').its('request.body.endpoint').should('eq', '/$metadata');
+    cy.get('#myModal input[type="text"]').then(inputs => {
+      expect([...inputs].map(input => input.value)).to.deep.equal(['name', '', 'name']);
+    });
+    cy.get('#myModal input[value="OK"]').click();
     cy.testid('RestApiContentWidget_expand_Users').click();
     cy.wait('@odataMetadata').its('request.body.endpoint').should('eq', '/$metadata');
     cy.testid('RestApiContentWidget_column_Users_name').should('contain.text', 'name');
@@ -158,6 +167,13 @@ describe('REST API connections', () => {
     cy.testid('RestApiContentWidget_expand_Users').click();
     cy.testid('RestApiContentWidget_column_Users_id').should('contain.text', 'id');
     cy.testid('RestApiContentWidget_column_Users_name').should('contain.text', 'name');
+    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
+    cy.contains('Export').trigger('mousemove');
+    cy.contains('Export advanced...').click();
+    cy.testid('ImportExportConfigurator_columns_Users').click();
+    cy.get('#myModal input[type="text"]').then(inputs => {
+      expect([...inputs].map(input => input.value)).to.deep.equal(['id', '', 'id', 'name', '', 'name']);
+    });
     cy.get('@odataExecute.all').should('have.length', 0);
   });
 

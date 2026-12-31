@@ -63,6 +63,8 @@
   import { getFormContext } from '../forms/FormProviderCore.svelte';
   import TextField from '../forms/TextField.svelte';
   import FontIcon from '../icons/FontIcon.svelte';
+  import { getExportSourceColumns } from '../utility/odataMetadata';
+  import { showSnackbarError } from '../utility/snackbar';
   import ColumnMapModal from '../modals/ColumnMapModal.svelte';
   import { showModal } from '../modals/modalTools';
   import { useConnectionInfo, useDatabaseInfo } from '../utility/metadataLoaders';
@@ -304,13 +306,22 @@
           <svelte:fragment slot="2" let:row>
             {@const columnCount = ($values[`columns_${row}`] || []).filter(x => !x.skip).length}
             <Link
-              onClick={() => {
+              data-testid={`ImportExportConfigurator_columns_${row}`}
+              onClick={async () => {
+                let restColumns;
+                if ($values.sourceStorageType === 'rest') {
+                  try {
+                    restColumns = await getExportSourceColumns($values, row);
+                  } catch (error) {
+                    showSnackbarError(error.message || String(error));
+                  }
+                }
                 const targetNameLower = ($values[`targetName_${row}`] || getTargetName($extensions, row, $values))?.toLowerCase();
                 const sourceInfo = parseSourceName(row);
                 showModal(ColumnMapModal, {
                   initialValue: $values[`columns_${row}`],
-                  sourceTableInfo: $values.sourceStorageType === 'rest' && $values.sourceRestColumns?.length
-                    ? { columns: $values.sourceRestColumns }
+                  sourceTableInfo: restColumns?.length
+                    ? { columns: restColumns }
                     : [...($sourceDbinfo?.tables || []), ...($sourceDbinfo?.views || [])].find(
                         x =>
                           x.pureName?.toLowerCase() == sourceInfo.pureName?.toLowerCase() &&
