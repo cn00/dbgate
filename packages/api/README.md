@@ -57,6 +57,9 @@ Copies data from reader into writer. Reader and writer should be created from fu
   await dbgateApi.copyStream(reader, writer);
 ```
 
+For OData Advanced Export, use **Source configuration → Tables** to select one or more entity sets on the same server.
+**All tables** adds all readable entity sets. **Remove all** clears the selection. Each table has its own column mapping and filters.
+
 In Advanced Export, open **Map source tables/files → Columns** to set a **Filter** next to each source column.
 The same mappings can be passed to `copyStream` through `options.columns`.
 

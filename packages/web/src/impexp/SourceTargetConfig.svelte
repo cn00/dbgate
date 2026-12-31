@@ -70,6 +70,21 @@
         ];
 
   $: storageType = $values[storageTypeField];
+  function resetRestSource(nextType) {
+    if (direction !== 'source') return;
+    values.update(current => ({
+      ...current,
+      sourceList: [],
+      sourceDatabaseName: nextType === 'rest' ? '_api_database_' : undefined,
+      sourceSchemaName: undefined,
+      sourceRestEndpoint: undefined,
+      sourceRestEntitySet: undefined,
+      sourceRestColumns: undefined,
+      sourceRestParameters: undefined,
+      sourceRestServer: undefined,
+    }));
+  }
+
   $: format = findFileFormat($extensions, storageType);
   $: connectionInfo = useConnectionInfo({ conid: $values[connectionIdField] });
   $: driver = findEngineDriver($connectionInfo, $extensions);
@@ -138,6 +153,9 @@
   <FormSelectField
     options={types.filter(x => x.directions.includes(direction))}
     name={storageTypeField}
+    on:change={e => {
+      if (e.detail === 'rest' || storageType === 'rest') resetRestSource(e.detail);
+    }}
     data-testid={`SourceTargetConfig_storageType_${direction}`}
     label={_t('importExport.storageType', { defaultMessage: "Storage type" })}
     isNative={true}
@@ -183,10 +201,29 @@
   {/if}
 
   {#if storageType == 'database' || storageType == 'query' || storageType == 'rest'}
-    <FormConnectionSelect name={connectionIdField} label={_t('common.server', { defaultMessage: 'Server' })} {direction}  isNative={true} />
+    <FormConnectionSelect
+      name={connectionIdField}
+      label={_t('common.server', { defaultMessage: 'Server' })}
+      {direction}
+      isNative={true}
+      on:change={() => {
+        if (storageType === 'rest') resetRestSource(storageType);
+      }}
+    />
     {#if !$connectionInfo?.singleDatabase}
       <FormDatabaseSelect conidName={connectionIdField} name={databaseNameField} label={_t('common.database', { defaultMessage: 'Database' })}  isNative={true} />
     {/if}
+  {/if}
+  {#if storageType === 'rest' && tablesField && $connectionInfo?.engine === 'odata@rest'}
+    <FormTablesSelect
+      isOData
+      conidName={connectionIdField}
+      schemaName={schemaNameField}
+      databaseName={databaseNameField}
+      name={tablesField}
+      data-testid="SourceTargetConfig_tablesSelect_source"
+      label={_t('common.tables', { defaultMessage: 'Tables' })}
+    />
   {/if}
   {#if storageType == 'database'}
     <FormSchemaSelect

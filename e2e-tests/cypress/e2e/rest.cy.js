@@ -44,6 +44,38 @@ describe('REST API connections', () => {
     cy.contains('Export advanced...').should('be.visible');
   });
 
+  it('selects multiple OData tables and exports each GET endpoint once', () => {
+    cy.intercept('POST', '**/rest-connections/get-api-info', {
+      categories: [{
+        name: 'EntitySet',
+        endpoints: [
+          { method: 'GET', path: '/Users', summary: 'Users' },
+          { method: 'GET', path: '/sales_orders', summary: 'Orders' },
+          { method: 'POST', path: '/Users', summary: 'Users' },
+          { method: 'POST', path: '/WriteOnly', summary: 'WriteOnly' },
+        ],
+      }],
+    });
+    cy.intercept('POST', '**/runners/start', { body: { errorMessage: 'Stopped before export' } }).as('startMulti');
+    cy.contains('REST OData').click();
+    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
+    cy.contains('Export').trigger('mousemove');
+    cy.contains('Export advanced...').click();
+    cy.testid('ImportExportConfigurator_columns_Users').should('be.visible');
+    cy.testid('FormTablesSelect_removeAll').click();
+    cy.testid('ImportExportConfigurator_columns_Users').should('not.exist');
+    cy.testid('ImportExportTab_executeButton').should('have.class', 'disabled');
+    cy.testid('ImportExportTab_generateScriptButton').should('have.class', 'disabled');
+    cy.testid('FormTablesSelect_buttonAll_tables').click();
+    cy.testid('FormTablesSelect_buttonAll_tables').click();
+    cy.testid('ImportExportConfigurator_columns_Orders').should('be.visible');
+    cy.testid('ImportExportTab_executeButton').click();
+    cy.wait('@startMulti').then(({ request }) => {
+      const readers = request.body.script.commands.filter(cmd => cmd.functionName === 'restDataReader');
+      expect(readers.map(reader => reader.props.endpoint)).to.deep.equal(['/Users', '/sales_orders']);
+    });
+  });
+
   it('starts advanced export with a REST connection ID and handles a late cancellation', () => {
     cy.intercept('POST', '**/runners/start', {
       delay: 500,

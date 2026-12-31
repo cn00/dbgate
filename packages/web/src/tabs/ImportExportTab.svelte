@@ -127,6 +127,8 @@
   /** Direction and format of the transfer, e.g. database:csv or excel:database. */
   $: usageParam = `${$formValues?.sourceStorageType}:${$formValues?.targetStorageType}`;
 
+  $: missingRestTables = $formValues?.sourceStorageType === 'rest' && !$formValues?.sourceList?.length;
+
   $: setEditorData($formValues);
 
   $: updateTabTitle($formValues);
@@ -396,11 +398,11 @@
         >{_t('importExport.stop', { defaultMessage: 'Stop' })}</ToolStripButton
       >
     {:else}
-      <ToolStripButton on:click={handleExecute} icon="icon run" data-testid="ImportExportTab_executeButton"
+      <ToolStripButton disabled={missingRestTables} on:click={handleExecute} icon="icon run" data-testid="ImportExportTab_executeButton"
         >{_t('importExport.run', { defaultMessage: 'Run' })}</ToolStripButton
       >
     {/if}
-    <ToolStripButton icon="img shell" on:click={handleGenerateScript} data-testid="ImportExportTab_generateScriptButton"
+    <ToolStripButton disabled={missingRestTables} icon="img shell" on:click={handleGenerateScript} data-testid="ImportExportTab_generateScriptButton"
       >{_t('importExport.generateScript', { defaultMessage: 'Generate script' })}</ToolStripButton
     >
     {#if isProApp()}

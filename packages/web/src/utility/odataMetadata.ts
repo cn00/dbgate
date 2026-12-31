@@ -2,6 +2,30 @@ import { parseODataMetadataDocument, type ODataMetadataDocument } from 'dbgate-r
 import { apiCall } from './api';
 import { getRestApiInfo } from './metadataLoaders';
 
+export function getEntitySetEndpoints(info: any) {
+  const apiDefinition = info?.categories ? info : info?.definition || info?.restApiDefinition;
+  if (!apiDefinition) return [];
+  const endpoints = (apiDefinition.categories || [])
+    .filter(category => String(category.name).toLowerCase() === 'entityset')
+    .flatMap(category => category.endpoints || [])
+    .filter(endpoint => String(endpoint.method).toUpperCase() === 'GET');
+
+  const seen = new Set<string>();
+  return endpoints.filter(endpoint => {
+    const name = String(endpoint.summary || endpoint.path).replace(/^\/+/, '');
+    if (!name || seen.has(name)) return false;
+    seen.add(name);
+    return true;
+  }).map(endpoint => ({
+    ...endpoint,
+    name: String(endpoint.summary || endpoint.path).replace(/^\/+/, ''),
+  }));
+}
+
+export function isOriginalEntitySet(values, name: string) {
+  return name === (values.sourceRestEntitySet || values.sourceRestEndpoint?.replace(/^\/+/, ''));
+}
+
 export function getEntitySetColumns(entitySetName: string, metadata: ODataMetadataDocument | null) {
   const entitySets = metadata?.entitySets || {};
   const entityTypes = metadata?.entityTypes || {};
@@ -37,7 +61,7 @@ export async function getExportSourceColumns(values, entitySetName: string) {
   let properties = getEntitySetColumns(entitySetName, definition?.odataMetadata);
   if (!properties.length) {
     // Older tabs may lack a snapshot. The tree can also have loaded EDMX separately.
-    if (sourceRestColumns?.length) return sourceRestColumns;
+    if (sourceRestColumns?.length && isOriginalEntitySet(values, entitySetName)) return sourceRestColumns;
     const metadata = await fetchODataMetadata(conid, sourceRestServer || definition?.servers?.[0]?.url);
     properties = getEntitySetColumns(entitySetName, metadata);
   }

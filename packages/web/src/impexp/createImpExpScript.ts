@@ -2,7 +2,8 @@ import _ from 'lodash';
 import moment from 'moment';
 import { ScriptWriterGeneric, ScriptWriterJavaScript, ScriptWriterJson } from 'dbgate-tools';
 import getAsArray from '../utility/getAsArray';
-import { getConnectionInfo } from '../utility/metadataLoaders';
+import { getEntitySetEndpoints, isOriginalEntitySet } from '../utility/odataMetadata';
+import { getConnectionInfo, getRestApiInfo } from '../utility/metadataLoaders';
 import { findEngineDriver, findObjectLike } from 'dbgate-tools';
 import { findFileFormat } from '../plugins/fileformats';
 import { getCurrentConfig, getExtensions } from '../stores';
@@ -130,7 +131,14 @@ async function getConnection(extensions, storageType, conid, database) {
   return [null, null];
 }
 
-function getSourceExpr(extensions, sourceName, values, sourceConnection, sourceDriver, hostConnection) {
+async function getRestPaths(values): Promise<Map<string, string>> {
+  const info = await getRestApiInfo({ conid: values.sourceConnectionId });
+  return new Map(getEntitySetEndpoints(info).map(endpoint => [endpoint.name, endpoint.path]));
+}
+
+function getSourceExpr(
+  extensions, sourceName, values, sourceConnection, sourceDriver, hostConnection, restPaths?: Map<string, string>
+) {
   const { sourceStorageType } = values;
   const connectionParams =
     sourceDriver?.singleConnectionOnly && hostConnection
@@ -164,12 +172,15 @@ function getSourceExpr(extensions, sourceName, values, sourceConnection, sourceD
     ];
   }
   if (sourceStorageType == 'rest') {
+    const original = isOriginalEntitySet(values, sourceName);
+    const endpoint = restPaths?.get(sourceName) || (original && values.sourceRestEndpoint);
+    if (!endpoint) throw new Error(`DBGM-00000 OData entity set not found: ${sourceName}`);
     return [
       'restDataReader',
       {
         conid: values.sourceConnectionId,
-        endpoint: values.sourceRestEndpoint,
-        parameters: values.sourceRestParameters || {},
+        endpoint,
+        parameters: original ? values.sourceRestParameters || {} : {},
         server: values.sourceRestServer,
       },
     ];
@@ -343,12 +354,17 @@ export default async function createImpExpScript(extensions, values, format = un
   }
 
   const sourceList = getAsArray(values.sourceList);
+  let restPaths: Map<string, string> | undefined;
+  if (values.sourceStorageType === 'rest') {
+    if (!sourceList.length) throw new Error('DBGM-00000 Select at least one OData table');
+    restPaths = await getRestPaths(values);
+  }
   for (const sourceName of sourceList) {
     const sourceVar = script.allocVariable();
     script.assign(
       sourceVar,
       // @ts-ignore
-      ...getSourceExpr(extensions, sourceName, values, sourceConnection, sourceDriver, hostConnection)
+      ...getSourceExpr(extensions, sourceName, values, sourceConnection, sourceDriver, hostConnection, restPaths)
     );
 
     const targetVar = script.allocVariable();
@@ -423,7 +439,8 @@ export async function createPreviewReader(extensions, values, sourceName) {
     values.sourceConnectionId,
     values.sourceDatabaseName
   );
-  const [functionName, props] = getSourceExpr(extensions, sourceName, values, sourceConnection, sourceDriver, null);
+  const restPaths = values.sourceStorageType === 'rest' ? await getRestPaths(values) : undefined;
+  const [functionName, props] = getSourceExpr(extensions, sourceName, values, sourceConnection, sourceDriver, null, restPaths);
   return {
     functionName,
     props: {

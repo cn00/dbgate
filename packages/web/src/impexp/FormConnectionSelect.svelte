@@ -22,4 +22,4 @@
   ];
 </script>
 
-<FormSelectField {...$$restProps} options={connectionOptions} />
+<FormSelectField {...$$restProps} options={connectionOptions} on:change />

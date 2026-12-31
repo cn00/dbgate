@@ -1,27 +1,37 @@
 <script lang="ts">
   import _ from 'lodash';
+  import { derived } from 'svelte/store';
+  import { getEntitySetEndpoints } from '../utility/odataMetadata';
 
   import FormStyledButton from '../buttons/FormStyledButton.svelte';
 
   import { getFormContext } from '../forms/FormProviderCore.svelte';
   import FormSelectField from '../forms/FormSelectField.svelte';
-  import { useConnectionInfo, useDatabaseInfo } from '../utility/metadataLoaders';
+  import { useConnectionInfo, useDatabaseInfo, useRestApiInfo } from '../utility/metadataLoaders';
   import { _t } from '../translations';
 
   export let conidName;
   export let databaseName;
   export let schemaName;
+  export let isOData = false;
   export let name;
 
   const { values, setFieldValue } = getFormContext();
 
   $: coninfo = useConnectionInfo({ conid: $values[conidName] });
-  $: dbinfo = useDatabaseInfo({
-    conid: $values[conidName],
-    database: $coninfo?.useSeparateSchemas ? `${$values[databaseName]}::${$values[schemaName]}` : $values[databaseName],
-  });
+  $: dbinfo = isOData
+    ? derived(useRestApiInfo({ conid: $values[conidName] }), info => ({
+        tables: getEntitySetEndpoints(info).map(endpoint => ({ pureName: endpoint.name })),
+      }))
+    : useDatabaseInfo({
+        conid: $values[conidName],
+        database: $coninfo?.useSeparateSchemas
+          ? `${$values[databaseName]}::${$values[schemaName]}`
+          : $values[databaseName],
+      });
 
   const objectName = x => {
+    if (isOData) return x.pureName;
     const schema = x.schemaName || $values[schemaName];
     return schema ? `${schema}.${x.pureName}` : x.pureName;
   };
@@ -32,7 +42,7 @@
     ...($dbinfo?.matviews || []),
     ...($dbinfo?.collections || []),
   ])
-    .filter(x => !$values[schemaName] || x.schemaName == $values[schemaName])
+    .filter(x => isOData || !$values[schemaName] || x.schemaName == $values[schemaName])
     .map(x => ({
       value: objectName(x),
       label: objectName(x),
@@ -45,7 +55,7 @@
     ...tablesOptions,
   ];
 
-  $: if ($values[schemaName] && ($values[name] || []).some(value => !value.includes('.'))) {
+  $: if (!isOData && $values[schemaName] && ($values[name] || []).some(value => !value.includes('.'))) {
     const renamed = {};
     const normalized = ($values[name] || []).map(value => {
       if (value.includes('.')) return value;
@@ -83,7 +93,7 @@
       {/if}
     {/each}
 
-    <FormStyledButton type="button" value={_t('common.removeAll', { defaultMessage: "Remove all" })} on:click={() => setFieldValue(name, [])} />
+    <FormStyledButton type="button" data-testid="FormTablesSelect_removeAll" value={_t('common.removeAll', { defaultMessage: "Remove all" })} on:click={() => setFieldValue(name, [])} />
   </div>
 </div>
 

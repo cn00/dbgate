@@ -9,7 +9,7 @@
   import FontIcon from '../icons/FontIcon.svelte';
   import { chevronExpandIcon } from '../icons/expandIcons';
   import type { ODataMetadataDocument } from 'dbgate-rest';
-  import { getEntitySetColumns, fetchODataMetadata } from '../utility/odataMetadata';
+  import { getEntitySetColumns, getEntitySetEndpoints, fetchODataMetadata } from '../utility/odataMetadata';
   import { filterName, filterNameCompoud } from 'dbgate-tools';
   import { _t } from '../translations';
   import { databaseObjectAppObjectSearchSettings, getDatabaseObjectAppObjectSearchSettings } from '../stores';
@@ -142,25 +142,6 @@
     });
   }
 
-  function getEntitySetEndpoints(apiDefinition: any) {
-    if (!apiDefinition) return [];
-    const endpoints = (apiDefinition.categories || [])
-      .filter(category => String(category.name).toLowerCase() === 'entityset')
-      .flatMap(category => category.endpoints || [])
-      .filter(endpoint => String(endpoint.method).toUpperCase() === 'GET');
-
-    const seen = new Set<string>();
-    return endpoints.filter(endpoint => {
-      const name = String(endpoint.summary || endpoint.path).replace(/^\/+/, '');
-      if (!name || seen.has(name)) return false;
-      seen.add(name);
-      return true;
-    }).map(endpoint => ({
-      ...endpoint,
-      name: String(endpoint.summary || endpoint.path).replace(/^\/+/, ''),
-    }));
-  }
-
   function toggleEntitySet(entitySetName: string) {
     expandedEntitySets = {
       ...expandedEntitySets,
@@ -248,6 +229,7 @@
             sourceDatabaseName: '_api_database_',
             sourceList: [endpoint.name],
             sourceRestEndpoint: endpoint.path,
+            sourceRestEntitySet: endpoint.name,
             sourceRestColumns: getEntitySetColumns(endpoint.name, fetchedMetadata).map(property => ({
               columnName: property.name,
               dataType: property.type,
