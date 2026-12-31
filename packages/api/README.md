@@ -69,7 +69,7 @@ As each table finishes, the next starts. Pages of a single table are read in ord
 DuckDB tables share one output database with independent transactions. SQLite and live database targets run sequentially.
 DuckDB, SQLite and Parquet file exports skip dynamic sources with no rows, including empty filter results.
 These show **Skipped (no rows)** and the queue continues. An explicit schema still allows an empty table to be created.
-If a copy fails, the queue stops taking new tables and waits for active copies to finish. Completed tables remain in the output.
+If a copy fails, the queue stops taking new tables and waits for active copies to finish. Failed or cancelled Advanced Export jobs discard their temporary output files. This does not undo changes already written to a database or archive.
 ZIP creation starts only after all copies succeed.
 
 In Advanced Export, open **Map source tables/files → Columns** to set a **Filter** next to each source column.
@@ -146,3 +146,21 @@ Writes JSON lines data file. On first line could be structure. Every line contai
     header: true
   });
 ```
+
+### Advanced Export file history
+
+Open **Export history** from the Advanced Export toolbar or the **+** menu to search, download or delete files after closing the export tab. **Output files** also supports deletion. Downloaded copies are independent. Only successful new Advanced Export file outputs are indexed. Existing runner files, scripts, backups and archives retain their previous lifecycle.
+
+The API stores each job under `exports/<runid>/` in its data directory. Use one API process per workspace. Signed-in users see their own exports. Anonymous access depends on an identifier in browser local storage. Clearing that storage loses access to earlier anonymous downloads. Desktop history belongs to the local workspace.
+
+| API environment variable | Default | Purpose |
+| --- | ---: | --- |
+| `EXPORT_RETENTION_HOURS` | 24 | Maximum download lifetime from completion |
+| `EXPORT_CLEANUP_MINUTES` | 30 | Background sweep interval |
+| `EXPORT_MAX_GB` | 10 | Shared completed-file budget in GiB |
+
+Under **Advanced configuration → Export files (all users)**, users with the `admin/settings` permission can change all three values. Other users have read-only access. On servers without permission restrictions, anyone with access can change these settings. **Apply** requires confirmation and immediately rechecks existing files against the new policy. The cleanup interval must be between one second and the Node.js timer maximum (about 24.8 days).
+
+The environment variables provide startup defaults. Saved workspace settings in `exports/settings.json` take precedence across restarts. To restore environment defaults, stop the API, remove just this settings file, and restart the API.
+
+Cleanup also runs at startup and after successful jobs. It removes abandoned jobs and expired files, then evicts whole jobs oldest first until within budget. A single oversized job can be evicted immediately. Running jobs and active downloads are protected. Expired files become unavailable immediately and are removed on a subsequent sweep.

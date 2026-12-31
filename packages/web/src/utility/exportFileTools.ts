@@ -8,7 +8,7 @@ import {
   closeSnackbar,
   updateSnackbarProgressMessage,
 } from '../utility/snackbar';
-import resolveApi, { resolveApiHeaders } from './resolveApi';
+import resolveApi, { exportHeaders, resolveApiHeaders } from './resolveApi';
 import { apiCall, apiOff, apiOn } from './api';
 import { normalizeExportColumnMap } from '../impexp/createImpExpScript';
 import type { QuickExportDefinition } from 'dbgate-types';
@@ -296,7 +296,7 @@ export async function downloadFromApi(route: string, donloadName: string) {
   try {
     const res = await fetch(`${resolveApi()}/${route}`, {
       method: 'GET',
-      headers: resolveApiHeaders(),
+      headers: { ...resolveApiHeaders(), ...(route.startsWith('runners/export-data/') ? exportHeaders() : {}) },
     });
     if (!res.ok) {
       showSnackbarError(

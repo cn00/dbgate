@@ -1,3 +1,4 @@
+import { v4 as uuid } from 'uuid';
 import { appLocalStorage } from './appStorage';
 import getElectron from './getElectron';
 import { isAdminPage, isOneOfPage } from './pageDefs';
@@ -12,6 +13,15 @@ export default function resolveApi() {
     return apiUrl;
   }
   return (window.location.origin + window.location.pathname).replace(/\/[a-zA-Z-]+\.html$/, '').replace(/\/*$/, '');
+}
+
+export function exportHeaders() {
+  let id = appLocalStorage.getItem('exportBrowserId');
+  if (!id) {
+    id = uuid();
+    appLocalStorage.setItem('exportBrowserId', id);
+  }
+  return { 'x-dbgate-export-id': id };
 }
 
 export function resolveApiHeaders() {

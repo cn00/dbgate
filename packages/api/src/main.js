@@ -237,6 +237,22 @@ async function start() {
   //   app.use('/pages', express.static(process.env.PAGES_DIRECTORY));
   // }
 
+  app.get(getExpressPath('/runners/export-data/:runid/:name'), async (req, res) => {
+    let lease;
+    try {
+      lease = await require('./utility/exportHistory').exportHistory().acquire(req.params.runid, req.params.name, req);
+      if (res.destroyed) return lease.release();
+      res.once('close', lease.release);
+      res.set('Cache-Control', 'private, no-store');
+      res.download(lease.path, req.params.name, error => {
+        lease.release();
+        if (error && !res.headersSent) res.status(404).end();
+      });
+    } catch (error) {
+      lease?.release();
+      res.status(404).end();
+    }
+  });
   app.use(getExpressPath('/runners/data'), express.static(rundir()));
   // saved files (e.g. a backup download); the same read permission as files/load
   app.use(getExpressPath('/files/data'), async (req, res, next) => {

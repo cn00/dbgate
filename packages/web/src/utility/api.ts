@@ -1,5 +1,5 @@
 import { appLocalStorage } from './appStorage';
-import resolveApi, { resolveApiHeaders } from './resolveApi';
+import resolveApi, { exportHeaders, resolveApiHeaders } from './resolveApi';
 import { getUsageAnalyticsConsent } from './usageAnalytics';
 import { writable } from 'svelte/store';
 // import { cacheClean } from './cache';
@@ -219,6 +219,7 @@ export async function apiCall(
         // tab's event stream only
         'x-dbgate-strmid': strmid,
         'x-ui-language': appLocalStorage.getItem('selectedLanguage') || 'en',
+        ...(route.startsWith('runners/') || route === 'database-connections/eval-json-script' ? exportHeaders() : {}),
         ...resolveApiHeaders(),
       },
       body: JSON.stringify(args, serializeJsTypesReplacer),

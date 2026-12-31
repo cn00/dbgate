@@ -1,4 +1,6 @@
 <script>
+  import { onDestroy } from 'svelte';
+  import { confirmDeleteExport, deletedExport, downloadExport } from '../utility/exportHistory';
   import ErrorInfo from '../elements/ErrorInfo.svelte';
   import TableControl from '../elements/TableControl.svelte';
   import { apiOff, apiOn, apiCall } from '../utility/api';
@@ -17,6 +19,9 @@
   const electron = getElectron();
 
   let files = [];
+  onDestroy(deletedExport.subscribe(item => {
+    if (item && item.runid === runnerId) files = files.filter(row => row.name !== item.name);
+  }));
 
   $: if (executeNumber >= 0) files = [];
 
@@ -58,6 +63,7 @@
   const handleRunnerDone = () => refreshFiles();
 
   async function downloadFile(row) {
+    if (row.managed) return downloadExport(row);
     if (!electron) {
       await downloadFromApi(`runners/data/${runnerId}/${row.name}`, row.name);
       return;
@@ -94,24 +100,31 @@
           fieldName: 'download',
           header: _t('query.Download', { defaultMessage: 'Download' }),
           slot: 0,
+          slotKey: 'name',
         },
         electron && {
           fieldName: 'copy',
           header: _t('query.Copy', { defaultMessage: 'Copy' }),
           slot: 1,
+          slotKey: 'name',
+        },
+        files.some(row => row.managed) && {
+          fieldName: 'delete',
+          header: '',
+          slot: 3,
+          slotKey: 'name',
         },
         electron && {
           fieldName: 'show',
           header: _t('query.Show', { defaultMessage: 'Show' }),
           slot: 2,
+          slotKey: 'name',
         },
       ]}
     >
       <svelte:fragment slot="0" let:row>
         <Link
-          onClick={() => {
-            downloadFromApi(`runners/data/${runnerId}/${row.name}`, row.name);
-          }}
+          onClick={() => downloadFile(row)}
         >
           {_t('query.download', { defaultMessage: 'download' })}
         </Link>
@@ -119,18 +132,19 @@
 
       <svelte:fragment slot="1" let:row>
         <Link
-          onClick={async () => {
-            const file = await electron.showSaveDialog({});
-            if (file) {
-              const fs = window.require('fs');
-              fs.copyFile(row.path, file, () => {});
-            }
-          }}
+          onClick={() => downloadFile(row)}
         >
           {_t('query.save', { defaultMessage: 'save' })}
         </Link>
       </svelte:fragment>
 
+      <svelte:fragment slot="3" let:row>
+        {#if row.managed}
+          <Link onClick={() => confirmDeleteExport(row)} data-testid="RunnerOutputFiles_delete">
+            {_t('common.delete', { defaultMessage: 'Delete' })}
+          </Link>
+        {/if}
+      </svelte:fragment>
       <svelte:fragment slot="2" let:row>
         <Link
           onClick={() => {

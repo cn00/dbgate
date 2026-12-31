@@ -484,3 +484,46 @@ describe('REST API connections', () => {
     });
   });
 });
+
+describe('Advanced Export history', () => {
+  it('finds and deletes a previous output without opening the original tab', () => {
+    const runid = 'a4d45644-e741-4575-b643-2407470d10ee';
+    const files = ['first.csv', 'second.csv'].map(name => ({
+      name, runid, size: 12, completedAt: Date.now(), expiresAt: Date.now() + 86400000,
+    }));
+    cy.intercept('POST', '**/runners/export-history', {
+      body: { files, limit: 10 * 1024 ** 3, retention: 86400000 },
+    });
+    cy.intercept('POST', '**/runners/delete-export', { body: { state: 'ok' } }).as('deleteOutput');
+    cy.testid('TabsPanel_buttonNewObject').first().click();
+    cy.testid('NewObjectModal_exportHistory').click();
+    cy.testid('ExportHistoryModal_row').should('have.length', 2);
+    cy.testid('ExportHistoryModal_search').type('second');
+    cy.testid('ExportHistoryModal_row').should('have.length', 1).and('contain', 'second.csv');
+    cy.testid('ExportHistoryModal_delete').click();
+    cy.testid('ConfirmModal_okButton').click();
+    cy.wait('@deleteOutput').its('request.body').should('include', { runid, name: 'second.csv' });
+    cy.testid('ExportHistoryModal_search').clear();
+    cy.testid('ExportHistoryModal_row').should('have.length', 1).and('contain', 'first.csv');
+  });
+});
+
+describe('Advanced Export settings', () => {
+  it('confirms changes to the shared export policy in Advanced configuration', () => {
+    cy.intercept('POST', '**/runners/export-settings', {
+      body: { hours: 24, minutes: 30, gib: 10, editable: true },
+    });
+    cy.intercept('POST', '**/runners/configure-exports', {
+      body: { hours: 48, minutes: 30, gib: 10 },
+    }).as('configureExports');
+    cy.contains('REST OData').click();
+    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
+    cy.contains('Export').trigger('mousemove');
+    cy.contains('Export advanced...').click();
+    cy.testid('ImportExportTab_advanced').click();
+    cy.testid('ExportSettings_hours').should('have.value', '24').clear().type('48');
+    cy.testid('ExportSettings_apply').click();
+    cy.testid('ConfirmModal_okButton').click();
+    cy.wait('@configureExports').its('request.body').should('include', { hours: 48, minutes: 30, gib: 10 });
+  });
+});

@@ -31,6 +31,9 @@
   import ImportExportConfigurator from '../impexp/ImportExportConfigurator.svelte';
   import PreviewDataGrid from '../impexp/PreviewDataGrid.svelte';
   import { getDefaultFileFormat } from '../plugins/fileformats';
+  import ExportSettings from '../query/ExportSettings.svelte';
+  import ExportHistoryModal from '../modals/ExportHistoryModal.svelte';
+  import { showModal } from '../modals/modalTools';
   import RunnerOutputFiles from '../query/RunnerOutputFiles.svelte';
   import SocketMessageView from '../query/SocketMessageView.svelte';
   import {
@@ -232,6 +235,7 @@
         runnerId = uuidv1();
         await tick();
         const resp = await apiCall('database-connections/eval-json-script', {
+          trackExport: true,
           runid: runnerId,
           conid: script.hostConnection.conid,
           database: script.hostConnection.database,
@@ -242,7 +246,7 @@
           if (resp?.errorMessage) showSnackbarError(resp.errorMessage);
         }
       } else {
-        const resp = await apiCall('runners/start', { script });
+        const resp = await apiCall('runners/start', { script, trackExport: true });
         if (!resp?.runid || resp.errorMessage) {
           busy = false;
           if (resp?.errorMessage) showSnackbarError(resp.errorMessage);
@@ -380,13 +384,17 @@
           <WidgetColumnBarItem
             title={_t('importExport.advancedConfiguration', { defaultMessage: 'Advanced configuration' })}
             name="config"
+            data-testid="ImportExportTab_advanced"
             collapsed
           >
-            <FormTextField label={_t('importExport.schedule', { defaultMessage: 'Schedule' })} name="schedule" />
-            <FormTextField
-              label={_t('importExport.startVariableIndex', { defaultMessage: 'Start variable index' })}
-              name="startVariableIndex"
-            />
+            <div class="scroll flex1">
+              <FormTextField label={_t('importExport.schedule', { defaultMessage: 'Schedule' })} name="schedule" />
+              <FormTextField
+                label={_t('importExport.startVariableIndex', { defaultMessage: 'Start variable index' })}
+                name="startVariableIndex"
+              />
+              <ExportSettings />
+            </div>
           </WidgetColumnBarItem>
         </WidgetColumnBar>
       </svelte:fragment>
@@ -402,6 +410,9 @@
         >{_t('importExport.run', { defaultMessage: 'Run' })}</ToolStripButton
       >
     {/if}
+    <ToolStripButton icon="icon history" on:click={() => showModal(ExportHistoryModal, {})} data-testid="ImportExportTab_history">
+      {_t('exportHistory.title', { defaultMessage: 'Export history' })}
+    </ToolStripButton>
     <ToolStripButton disabled={missingRestTables} icon="img shell" on:click={handleGenerateScript} data-testid="ImportExportTab_generateScriptButton"
       >{_t('importExport.generateScript', { defaultMessage: 'Generate script' })}</ToolStripButton
     >

@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { exportHistory } = require('../utility/exportHistory');
 const _ = require('lodash');
 const path = require('path');
 const fs = require('fs-extra');
@@ -87,6 +88,10 @@ dbgateApi.runScript(run);
 const INTERNAL_RUN_STREAM = '__internal_run__';
 
 module.exports = {
+  _init() {
+    exportHistory().start();
+  },
+
   /** @type {import('dbgate-types').OpenedRunner[]} */
   opened: [],
   requests: {},
@@ -156,12 +161,12 @@ module.exports = {
     }
   },
 
-  async startCore(runid, scriptText) {
+  async startCore(runid, scriptText, outputDirectory = null) {
     const settings = await config.getSettings();
-    const directory = path.join(rundir(), runid);
+    const directory = outputDirectory || path.join(rundir(), runid);
     const scriptFile = path.join(uploadsdir(), runid + '.js');
     fs.writeFileSync(`${scriptFile}`, scriptText);
-    fs.mkdirSync(directory);
+    if (!outputDirectory) fs.mkdirSync(directory);
     const pluginNames = extractPlugins(scriptText);
     // console.log('********************** SCRIPT TEXT **********************');
     // console.log(scriptText);
@@ -202,14 +207,19 @@ module.exports = {
 
     createLineStream(subprocess.stdout).on('data', pipeDispatcher('info'));
     createLineStream(subprocess.stderr).on('data', pipeDispatcher('error'));
-    subprocess.on('exit', code => {
+    subprocess.on('exit', async code => {
+      if (outputDirectory) await exportHistory().finish(runid, code === 0 && !newOpened.cancelled);
       // console.log('... EXITED', code);
       this.rejectRequest(runid, { message: 'DBGM-00281 No data returned, maybe input data source is too big' });
       logger.info({ code, pid: subprocess.pid }, 'DBGM-00016 Exited process');
       socket.emitOwned(socket.runnerOwnerKey(runid), `runner-done-${runid}`, code);
       this.opened = this.opened.filter(x => x.runid != runid);
     });
-    subprocess.on('error', error => {
+    subprocess.on('error', async error => {
+      if (outputDirectory && !subprocess.pid) {
+        await exportHistory().finish(runid, false);
+        socket.emitOwned(socket.runnerOwnerKey(runid), `runner-done-${runid}`, 1);
+      }
       // console.log('... ERROR subprocess', error);
       this.rejectRequest(runid, { message: error && (error.message || error.toString()) });
       console.error('... ERROR subprocess', error);
@@ -220,6 +230,7 @@ module.exports = {
       this.opened = this.opened.filter(x => x.runid != runid);
     });
     const newOpened = {
+      managed: !!outputDirectory,
       runid,
       subprocess,
     };
@@ -388,7 +399,7 @@ module.exports = {
   start_access: 'self',
 
   start_meta: true,
-  async start({ script }, req) {
+  async start({ script, trackExport }, req) {
     const runid = crypto.randomUUID();
     // script output and progress go to the browser tab that started it (socket.emitOwned)
     socket.setOwner(socket.runnerOwnerKey(runid), socket.getStrmidFromRequest(req));
@@ -402,7 +413,14 @@ module.exports = {
       logJsonRunnerScript(req, script);
 
       const js = await jsonScriptToJavascript(script);
-      return this.startCore(runid, scriptTemplate(js, false));
+      if (!trackExport) return this.startCore(runid, scriptTemplate(js, false));
+      const output = await exportHistory().begin(runid, req);
+      try {
+        return await this.startCore(runid, scriptTemplate(js, false), output);
+      } catch (error) {
+        await exportHistory().finish(runid, false);
+        throw error;
+      }
     }
 
     await testStandardPermission('run-shell-script', req);
@@ -444,12 +462,16 @@ module.exports = {
   cancel_access: 'user',
 
   cancel_meta: true,
-  async cancel({ runid }) {
+  async cancel({ runid }, req) {
     const runner = this.opened.find(x => x.runid == runid);
     if (!runner) {
       if (!isValidRunId(runid)) throw new Error('DBGM-00000 Invalid runid');
       // The process may have exited while the cancel request was in flight.
       return { state: 'ok', alreadyStopped: true };
+    }
+    if (runner.managed) {
+      if (!(await exportHistory().owns(runid, req))) throw new Error('DBGM-00000 Export unavailable');
+      runner.cancelled = true;
     }
     if (runner.subprocess) {
       runner.subprocess.kill();
@@ -459,14 +481,53 @@ module.exports = {
     return { state: 'ok' };
   },
 
+  exportSettings_access: 'user',
+  exportSettings_meta: true,
+  async exportSettings(_args, req) {
+    const { hasPermission, loadPermissionsFromRequest } = require('../utility/hasPermission');
+    const editable = !req || hasPermission('admin/settings', await loadPermissionsFromRequest(req));
+    return { ...exportHistory().settings(), editable };
+  },
+
+  configureExports_access: { permission: 'admin/settings' },
+  configureExports_meta: true,
+  async configureExports(args) {
+    return exportHistory().configure(args);
+  },
+
+  exportHistory_access: 'user',
+  exportHistory_meta: true,
+  async exportHistory(_args, req) {
+    return exportHistory().list(req);
+  },
+
+  deleteExport_access: 'user',
+  deleteExport_meta: true,
+  async deleteExport({ runid, name }, req) {
+    return exportHistory().remove(runid, name, req);
+  },
+
+  saveExport_access: 'electron',
+  saveExport_meta: true,
+  async saveExport({ runid, name, destination }) {
+    const lease = await exportHistory().acquire(runid, name);
+    try {
+      await fs.copyFile(lease.path, destination);
+    } finally {
+      lease.release();
+    }
+    return { state: 'ok' };
+  },
+
   files_access: 'self',
 
   files_meta: true,
-  async files({ runid }) {
+  async files({ runid }, req) {
     // runid is a directory name under rundir() - '../..' would list any directory
     if (!isValidRunId(runid)) {
       throw new Error('DBGM-00000 Invalid runid');
     }
+    if (exportHistory().isManaged(runid)) return exportHistory().files(runid, req);
     const directory = path.join(rundir(), runid);
     let files;
     try {

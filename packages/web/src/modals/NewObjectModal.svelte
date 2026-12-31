@@ -6,7 +6,8 @@
   import hasPermission from '../utility/hasPermission';
   import { isProApp } from '../utility/proTools';
   import ModalBase from './ModalBase.svelte';
-  import { closeCurrentModal } from './modalTools';
+  import ExportHistoryModal from './ExportHistoryModal.svelte';
+  import { closeCurrentModal, showModal } from './modalTools';
   import { _t } from '../translations';
 
   export let multiTabIndex = undefined;
@@ -119,6 +120,14 @@
       disabledMessage: _t('newObject.exportDisabled', {
         defaultMessage: 'Export is not available for current database',
       }),
+    },
+    {
+      icon: 'icon history',
+      colorClass: 'color-icon-green',
+      title: _t('exportHistory.title', { defaultMessage: 'Export history' }),
+      description: _t('exportHistory.description', { defaultMessage: 'Download or delete completed exports' }),
+      action: () => showModal(ExportHistoryModal, {}),
+      testid: 'NewObjectModal_exportHistory',
     },
     {
       icon: 'icon compare',

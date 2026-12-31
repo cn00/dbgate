@@ -674,7 +674,7 @@ async function handleExecuteSessionQuery({ sesid, sql }) {
   process.send({ msgtype: 'done', sesid });
 }
 
-async function handleEvalJsonScript({ script, runid }) {
+async function handleEvalJsonScript({ script, runid, outputDirectory }) {
   activeScriptRuns += 1;
   const originalCwd = process.cwd();
   let directoryChanged = false;
@@ -682,8 +682,8 @@ async function handleEvalJsonScript({ script, runid }) {
   let finalizerError = null;
 
   try {
-    const directory = path.join(rundir(), runid);
-    fs.mkdirSync(directory);
+    const directory = outputDirectory || path.join(rundir(), runid);
+    if (!outputDirectory) fs.mkdirSync(directory);
     process.chdir(directory);
     directoryChanged = true;
 
@@ -700,6 +700,8 @@ async function handleEvalJsonScript({ script, runid }) {
       }
     }
 
+    process.chdir(originalCwd);
+    directoryChanged = false;
     const shouldReportScriptError = scriptError && !scriptError.dbgateCopyStreamErrorReported;
 
     if (shouldReportScriptError || finalizerError) {
@@ -723,8 +725,17 @@ async function handleEvalJsonScript({ script, runid }) {
         },
       });
     } else {
-      process.send({ msgtype: 'runnerDone', runid });
+      process.send({ msgtype: 'runnerDone', runid, failed: !!scriptError });
     }
+  } catch (error) {
+    if (!outputDirectory) throw error;
+    process.send({
+      msgtype: 'copyStreamError',
+      copyStreamError: {
+        message: extractErrorMessage(error),
+        progressName: { name: 'script', runid },
+      },
+    });
   } finally {
     if (directoryChanged) process.chdir(originalCwd);
     activeScriptRuns -= 1;

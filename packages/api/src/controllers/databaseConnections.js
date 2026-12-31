@@ -1,4 +1,11 @@
 const connections = require('./connections');
+const { exportHistory } = require('../utility/exportHistory');
+const hostedExports = new Map();
+
+async function finishHostedExport(runid, success) {
+  if (!hostedExports.delete(runid)) return;
+  await exportHistory().finish(runid, success);
+}
 const runners = require('./runners');
 const archive = require('./archive');
 const socket = require('../utility/socket');
@@ -197,8 +204,9 @@ module.exports = {
   },
 
   // eval event handler
-  handle_runnerDone(conid, database, props) {
+  async handle_runnerDone(conid, database, props) {
     const { runid } = props;
+    await finishHostedExport(runid, !props.failed);
     socket.emitOwned(socket.runnerOwnerKey(runid), `runner-done-${runid}`);
   },
 
@@ -219,12 +227,13 @@ module.exports = {
     );
   },
 
-  handle_copyStreamError(conid, database, { copyStreamError }) {
+  async handle_copyStreamError(conid, database, { copyStreamError }) {
     const { progressName } = copyStreamError;
     const runid = progressName?.runid;
     logger.error({ conid, database, copyStreamError }, 'DBGM-00249 Error in database connection copy stream');
     if (!runid) return;
     if (copyStreamError.dbgateCopyStreamErrorReported) return;
+    await finishHostedExport(runid, false);
     socket.emitOwned(socket.runnerOwnerKey(runid), `runner-progress-${runid}`, {
       progressName: progressName?.name,
       status: 'error',
@@ -298,6 +307,13 @@ module.exports = {
         this[funcName](conid, database, message);
       });
       subprocess.on('exit', () => {
+        for (const [runid, child] of hostedExports) {
+          if (child === subprocess) {
+            finishHostedExport(runid, false).then(() =>
+              socket.emitOwned(socket.runnerOwnerKey(runid), `runner-done-${runid}`, 1)
+            );
+          }
+        }
         if (newOpened.disconnected) return;
         this.close(conid, database, false, newOpened);
       });
@@ -1516,7 +1532,7 @@ module.exports = {
   evalJsonScript_access: 'self',
 
   evalJsonScript_meta: true,
-  async evalJsonScript({ conid, database, script, runid }, req) {
+  async evalJsonScript({ conid, database, script, runid, trackExport }, req) {
     await testConnectionPermission(conid, req);
     // import/export through a single-connection driver (DuckDB); runners.start applies the same
     // directory check to the scripts it runs
@@ -1530,7 +1546,21 @@ module.exports = {
     socket.claimOwner(socket.runnerOwnerKey(runid), socket.getStrmidFromRequest(req));
     const opened = await this.ensureOpened(conid, database);
 
-    opened.subprocess.send({ msgtype: 'evalJsonScript', script, runid });
+    if (trackExport) {
+      const outputDirectory = await exportHistory().begin(runid, req);
+      hostedExports.set(runid, opened.subprocess);
+      try {
+        await new Promise((resolve, reject) => {
+          opened.subprocess.send({ msgtype: 'evalJsonScript', script, runid, outputDirectory },
+            error => error ? reject(error) : resolve());
+        });
+      } catch (error) {
+        await finishHostedExport(runid, false);
+        throw error;
+      }
+    } else {
+      opened.subprocess.send({ msgtype: 'evalJsonScript', script, runid });
+    }
     return { state: 'ok' };
   },
 };
