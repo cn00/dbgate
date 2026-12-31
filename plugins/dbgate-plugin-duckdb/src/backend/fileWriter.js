@@ -1,5 +1,6 @@
 const { Writable } = require('stream');
 const driver = require('./driver');
+const openExportConnection = require('./exportConnections');
 
 const quoteIdentifier = value => `"${value.replace(/"/g, '""')}"`;
 const quoteString = value => `'${value.replace(/'/g, "''")}'`;
@@ -148,7 +149,9 @@ class FileWriter extends Writable {
       throw new Error('DBGM-00000 Export requires a non-empty column structure');
     }
     this.columns = header.columns;
-    this.dbhan = await driver.connect({ databaseFile: this.format === 'duckdb' ? this.fileName : ':memory:' });
+    this.dbhan = this.format === 'duckdb'
+      ? await openExportConnection(this.fileName)
+      : await driver.connect({ databaseFile: ':memory:' });
     const connection = this.dbhan.client;
     if (this.format === 'sqlite') {
       await connection.run(`ATTACH ${quoteString(this.fileName)} AS output (TYPE SQLITE)`);
@@ -227,7 +230,8 @@ class FileWriter extends Writable {
       try {
         if (this.appender) this.appender.closeSync();
       } finally {
-        if (this.dbhan) await driver.close(this.dbhan);
+        if (this.dbhan?.close) await this.dbhan.close();
+        else if (this.dbhan) await driver.close(this.dbhan);
       }
     };
     cleanup().then(
