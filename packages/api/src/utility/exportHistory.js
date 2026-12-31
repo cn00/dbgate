@@ -252,7 +252,26 @@ function createExportHistory(root, {
     });
   }
 
-  return { start, begin, finish, cleanup, list, remove, acquire, settings, configure,
+  async function download(req, res) {
+    let lease;
+    try {
+      lease = await acquire(req.params.runid, req.params.name, req);
+      if (res.destroyed) return lease.release();
+      res.once('close', lease.release);
+      res.set('Cache-Control', 'private, no-store');
+      // Keep hidden workspace ancestors such as ~/.dbgate outside Express's dotfile check.
+      const name = path.basename(lease.path);
+      res.download(name, name, { root: path.dirname(lease.path) }, error => {
+        lease.release();
+        if (error && !res.headersSent) res.status(404).end();
+      });
+    } catch (error) {
+      lease?.release();
+      res.status(404).end();
+    }
+  }
+
+  return { start, begin, finish, cleanup, list, remove, acquire, download, settings, configure,
     owns: async (runid, req) => (await readRecord(runid))?.owner === ownerOf(req),
     files: (runid, req) => exclusive(async () => visibleFiles(await ownedFiles(runid, req), req)),
     isManaged: runid => active.has(runid) || require('fs').existsSync(directory(runid)),

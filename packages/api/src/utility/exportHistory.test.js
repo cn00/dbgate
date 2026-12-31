@@ -112,3 +112,36 @@ test('changing workspace settings updates existing expiry and survives restart',
   expect(history.settings()).toEqual(updated);
   expect((await history.list(alice)).files[0].expiresAt).toBe(now + 7200000);
 });
+
+test('serves SQLite and ZIP attachments from a hidden .dbgate workspace only to their owner', async () => {
+  history = createExportHistory(path.join(root, '.dbgate', 'exports'));
+  const browserId = randomUUID();
+  const owner = { headers: { 'x-dbgate-export-id': browserId } };
+  const { runid, output } = await create(owner, 'spm.sqlite');
+  const zip = 'zip-archive-2026-12-31-17-17-14.zip';
+  await fs.writeFile(path.join(output, zip), 'zip contents');
+  await history.finish(runid, true);
+
+  const app = require('express')();
+  app.get('/runners/export-data/:runid/:name', history.download);
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await require('events').once(server, 'listening');
+    const get = (name, id = browserId) =>
+      fetch(`http://127.0.0.1:${server.address().port}/runners/export-data/${runid}/${encodeURIComponent(name)}`, {
+        headers: { 'x-dbgate-export-id': id },
+      });
+    for (const [name, contents] of [['spm.sqlite', '1234'], [zip, 'zip contents']]) {
+      const response = await get(name);
+      expect(response.status).toBe(200);
+      expect([`attachment; filename=${name}`, `attachment; filename="${name}"`]).toContain(
+        response.headers.get('content-disposition')
+      );
+      expect(await response.text()).toBe(contents);
+    }
+    expect((await get(zip, randomUUID())).status).toBe(404);
+    expect((await get('../record.json')).status).toBe(404);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
