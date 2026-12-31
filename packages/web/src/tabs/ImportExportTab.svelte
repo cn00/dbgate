@@ -62,6 +62,7 @@
   import { _t } from '../translations';  let busy = false;
   let executeNumber = 0;
   let runnerId = null;
+  let canCancel = false;
 
   const previewReaderStore = writable(null);
 
@@ -212,42 +213,52 @@
     progressHolder = {};
     const values = $formValues as any;
     busy = true;
-    const script = await createImpExpScript($extensions, values, 'json', true);
-    executeNumber += 1;
-    const archiveZip = script.commands?.find(
-      cmd => cmd.type == 'zipDirectory' && cmd.outputFile?.startsWith('archive:')
-    );
-    refreshArchiveFolderRef.set(
-      values.targetStorageType == 'archive' ? values.targetArchiveFolder : archiveZip?.outputFile.substring(8) || null
-    );
+    canCancel = false;
+    runnerId = null;
+    try {
+      const script = await createImpExpScript($extensions, values, 'json', true);
+      executeNumber += 1;
+      const archiveZip = script.commands?.find(
+        cmd => cmd.type == 'zipDirectory' && cmd.outputFile?.startsWith('archive:')
+      );
+      refreshArchiveFolderRef.set(
+        values.targetStorageType == 'archive' ? values.targetArchiveFolder : archiveZip?.outputFile.substring(8) || null
+      );
 
-    if (script.hostConnection) {
-      runnerId = uuidv1();
-      await tick();
-      const resp = await apiCall('database-connections/eval-json-script', {
-        runid: runnerId,
-        conid: script.hostConnection.conid,
-        database: script.hostConnection.database,
-        script,
-      });
-      if (!resp || resp.errorMessage) {
-        busy = false;
-        return;
+      if (script.hostConnection) {
+        // Shared database connections have no standalone runner to stop.
+        runnerId = uuidv1();
+        await tick();
+        const resp = await apiCall('database-connections/eval-json-script', {
+          runid: runnerId,
+          conid: script.hostConnection.conid,
+          database: script.hostConnection.database,
+          script,
+        });
+        if (!resp || resp.errorMessage) {
+          busy = false;
+          if (resp?.errorMessage) showSnackbarError(resp.errorMessage);
+        }
+      } else {
+        const resp = await apiCall('runners/start', { script });
+        if (!resp?.runid || resp.errorMessage) {
+          busy = false;
+          if (resp?.errorMessage) showSnackbarError(resp.errorMessage);
+          return;
+        }
+        runnerId = resp.runid;
+        canCancel = true;
       }
-    } else {
-      let runid = runnerId;
-      const resp = await apiCall('runners/start', { script });
-      if (resp.errorMessage) {
-        busy = false;
-        showSnackbarError(resp.errorMessage);
-        return;
-      }
-      runid = resp.runid;
-      runnerId = runid;
+    } catch (err) {
+      busy = false;
+      showSnackbarError(err.message || String(err));
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (!busy || !canCancel || !runnerId) return;
+    const runid = runnerId;
+    canCancel = false;
     trackUsage({
       feature: 'import_export',
       action: 'cancel',
@@ -255,9 +266,15 @@
       engine: $usageConnection?.engine,
       param: usageParam,
     });
-    apiCall('runners/cancel', {
-      runid: runnerId,
-    });
+    try {
+      const resp = await apiCall('runners/cancel', { runid });
+      if (runid !== runnerId || !busy) return;
+      if (resp?.alreadyStopped) handleRunnerDone();
+      else if (resp?.state !== 'ok') canCancel = true;
+    } catch (err) {
+      if (runid === runnerId && busy) canCancel = true;
+      showSnackbarError(err.message || String(err));
+    }
   };
 
   export function getData() {
@@ -375,7 +392,7 @@
   </FormProviderCore>
   <svelte:fragment slot="toolstrip">
     {#if busy}
-      <ToolStripButton icon="icon stop" on:click={handleCancel} data-testid="ImportExportTab_stopButton"
+      <ToolStripButton icon="icon stop" disabled={!canCancel} on:click={handleCancel} data-testid="ImportExportTab_stopButton"
         >{_t('importExport.stop', { defaultMessage: 'Stop' })}</ToolStripButton
       >
     {:else}

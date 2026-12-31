@@ -447,7 +447,9 @@ module.exports = {
   async cancel({ runid }) {
     const runner = this.opened.find(x => x.runid == runid);
     if (!runner) {
-      throw new Error('DBGM-00288 Invalid runner');
+      if (!isValidRunId(runid)) throw new Error('DBGM-00000 Invalid runid');
+      // The process may have exited while the cancel request was in flight.
+      return { state: 'ok', alreadyStopped: true };
     }
     if (runner.subprocess) {
       runner.subprocess.kill();

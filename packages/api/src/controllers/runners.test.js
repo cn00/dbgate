@@ -37,3 +37,17 @@ test('JSON scripts are checked before they run', async () => {
   await expect(runners.loadReader({ functionName: 'executeQuery', props: {} }, req)).rejects.toThrow('not allowed');
   expect(runners.startCore).not.toHaveBeenCalled();
 });
+
+test('cancel tolerates a runner exiting before the request arrives', async () => {
+  const runid = '11111111-2222-4333-8444-555555555555';
+  const subprocess = { kill: jest.fn() };
+  runners.opened.push({ runid, subprocess });
+  try {
+    await expect(runners.cancel({ runid })).resolves.toEqual({ state: 'ok' });
+    expect(subprocess.kill).toHaveBeenCalledTimes(1);
+  } finally {
+    runners.opened.pop();
+  }
+  await expect(runners.cancel({ runid })).resolves.toEqual({ state: 'ok', alreadyStopped: true });
+  await expect(runners.cancel({ runid: null })).rejects.toThrow('Invalid runid');
+});
