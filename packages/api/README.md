@@ -57,6 +57,22 @@ Copies data from reader into writer. Reader and writer should be created from fu
   await dbgateApi.copyStream(reader, writer);
 ```
 
+In Advanced Export, open **Map source tables/files → Columns** to set a **Filter** next to each source column.
+The same mappings can be passed to `copyStream` through `options.columns`.
+
+```js
+  await dbgateApi.copyStream(reader, writer, {
+    columns: [
+      { src: 'name', dst: 'customer' },
+      { src: 'score', dst: 'score', filter: '>=10', skip: true },
+    ],
+  });
+```
+
+Filters use the DataGrid row evaluator. All conditions must match the source row before columns are renamed or omitted.
+Uncheck **Use** (`skip: true`) to filter on a field without exporting it. The example exports only the customer name.
+Filtering happens in the stream, so the reader still fetches all source rows.
+
 ### dbgateApi.tableReader
 Reads table or view.
 ```js

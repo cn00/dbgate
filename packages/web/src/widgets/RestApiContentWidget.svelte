@@ -265,13 +265,18 @@
         );
       },
       {
-        onClick: () => {
+        onClick: async () => {
+          if (!getEntitySetColumns(endpoint.name, metadata).length) await loadMetadata();
           openImportExportTab({
             sourceStorageType: 'rest',
             sourceConnectionId: conid,
             sourceDatabaseName: '_api_database_',
             sourceList: [endpoint.name],
             sourceRestEndpoint: endpoint.path,
+            sourceRestColumns: getEntitySetColumns(endpoint.name, metadata).map(property => ({
+              columnName: property.name,
+              dataType: property.type,
+            })),
             sourceRestParameters: {},
             sourceRestServer: server,
           });

@@ -72,6 +72,25 @@ describe('REST API connections', () => {
     cy.get('@cancelExport.all').should('have.length', 1);
   });
 
+  it('keeps the DataGrid filter in advanced export column mappings', () => {
+    cy.intercept('POST', '**/runners/start', { body: { errorMessage: 'Test stopped before export' } }).as('startFiltered');
+    cy.contains('REST OData').click();
+    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
+    cy.contains('Export').trigger('mousemove');
+    cy.contains('Export advanced...').click();
+    cy.contains('(copy from source)').click();
+    cy.testid('DataFilterControl_input_columnMap_0').type('>=2').blur();
+    cy.get('#myModal input[value="OK"]').click();
+    cy.contains(/\(\d+ columns\)/).click();
+    cy.testid('DataFilterControl_input_columnMap_0').should('have.value', '>=2');
+    cy.get('#myModal input[value="OK"]').click();
+    cy.testid('ImportExportTab_executeButton').click();
+    cy.wait('@startFiltered').then(({ request }) => {
+      const mapping = request.body.script.commands.find(cmd => cmd.type === 'assignValue');
+      expect(mapping.jsonValue[0].filter).to.equal('>=2');
+    });
+  });
+
   it('shows OData entity sets as tables when API info has no parsed metadata', () => {
     cy.intercept('POST', '**/rest-connections/get-api-info', {
       categories: [

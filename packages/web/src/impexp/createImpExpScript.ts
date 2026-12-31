@@ -296,7 +296,8 @@ export function normalizeExportColumnMap(colmap) {
     // all values are ignored, ignore column map
     return null;
   }
-  colmap = colmap.filter(x => !x.skip);
+  // A source field can constrain rows without being included in the output.
+  colmap = colmap.filter(x => !x.skip || x.filter?.trim());
   if (colmap.length > 0) {
     return colmap.map(x => _.omit(x, ['ignore']));
   }

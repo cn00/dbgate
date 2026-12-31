@@ -1,4 +1,7 @@
 <script lang="ts">
+  import DataFilterControl from '../datagrid/DataFilterControl.svelte';
+  import { evalFilterBehaviour } from 'dbgate-tools';
+  import { parseFilter } from 'dbgate-filterparser';
   import FormStyledButton from '../buttons/FormStyledButton.svelte';
   import ColumnMapColumnDropdown from '../elements/ColumnMapColumnDropdown.svelte';
   import Link from '../elements/Link.svelte';
@@ -54,6 +57,7 @@
     if (!v1 || !v2) return false;
     if (v1.length != v2.length) return false;
     for (let i = 0; i < v1.length; i++) {
+      if ((v1[i].filter || '') !== (v2[i].filter || '')) return false;
       if (v1[i].src != v2[i].src || v1[i].dst != v2[i].dst || !!v1[i].skip != !!v2[i].skip) return false;
     }
     return true;
@@ -72,6 +76,18 @@
     if (value.some(x => !x.src || !x.dst)) {
       validationError = _t('columnMapModal.sourceAndTargetColumnsMustBeDefined', { defaultMessage: 'Source and target columns must be defined' });
       return;
+    }
+    for (const column of value) {
+      if (!column.filter?.trim()) continue;
+      try {
+        parseFilter(column.filter, evalFilterBehaviour);
+      } catch {
+        validationError = _t('columnMapModal.invalidFilter', {
+          defaultMessage: 'Invalid filter for {column}',
+          values: { column: column.src },
+        });
+        return;
+      }
     }
     const duplicates = _.chain(value.map(x => x.dst))
       .countBy()
@@ -104,6 +120,7 @@
       columns={[
         { fieldName: 'use', header: _t('columnMapModal.use', { defaultMessage: 'Use' }), slot: 4 },
         { fieldName: 'src', header: _t('columnMapModal.sourceColumn', { defaultMessage: 'Source column' }), slot: 1 },
+        { fieldName: 'filter', header: _t('columnMapModal.filter', { defaultMessage: 'Filter' }), slot: 5 },
         { fieldName: 'dst', header: _t('columnMapModal.targetColumn', { defaultMessage: 'Target column' }), slot: 2 },
         { fieldName: 'actions', header: '', slot: 3 },
       ]}
@@ -124,6 +141,19 @@
             (value = (value || []).map((x, i) => (i == index ? { ...x, src: column, ignore: false } : x)))}
           tableInfo={sourceTableInfo}
         />
+      </svelte:fragment>
+      <svelte:fragment slot="5" let:row let:index>
+        <div class="column-filter">
+          <DataFilterControl
+            uniqueName={`columnMap_${index}`}
+            columnName={row.src}
+            filterBehaviour={evalFilterBehaviour}
+            filter={row.filter || ''}
+            setFilter={filter => {
+              value = value.map((item, i) => (i === index ? { ...item, filter, ignore: false } : item));
+            }}
+          />
+        </div>
       </svelte:fragment>
       <svelte:fragment slot="2" let:row let:index>
         <ColumnMapColumnDropdown
@@ -179,6 +209,16 @@
 </FormProvider>
 
 <style>
+  .column-filter {
+    min-width: 135px;
+  }
+  .column-filter :global(.wrapper) {
+    min-height: 36px;
+    margin: 0;
+  }
+  .column-filter :global(input) {
+    padding: 0 8px;
+  }
   .error-result {
     margin: 10px;
   }
