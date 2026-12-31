@@ -60,6 +60,13 @@ Copies data from reader into writer. Reader and writer should be created from fu
 For OData Advanced Export, use **Source configuration → Tables** to select one or more entity sets on the same server.
 **All tables** adds all readable entity sets. **Remove all** clears the selection. Each table has its own column mapping and filters.
 
+**Concurrent tables** defaults to 5 for OData exports to DuckDB, CSV, JSON, JSONL, Excel and Parquet.
+Choose 1–10 to match the service's request limits. Selecting 1 runs the tables in sequence.
+As each table finishes, the next starts. Pages of a single table are read in order.
+DuckDB tables share one output database with independent transactions. SQLite and live database targets run sequentially.
+If a copy fails, the queue stops taking new tables and waits for active copies to finish. Completed tables remain in the output.
+ZIP creation starts only after all copies succeed.
+
 In Advanced Export, open **Map source tables/files → Columns** to set a **Filter** next to each source column.
 Search **Source column** to narrow the list by field name. The **Use** header checkbox selects or clears only the visible rows.
 The search does not filter exported data. Source names are read-only. Edit **Target column** to rename fields in the output.

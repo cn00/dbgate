@@ -333,6 +333,40 @@ export async function playJsonScriptWriter(json, script: ScriptWriterGeneric) {
   }
 }
 
+// Keep the command list flat so the usual permission checks inspect every
+// reader and writer. Only independent REST copies are eligible for the queue.
+async function writeExportQueue(json, script: ScriptWriterJavaScript) {
+  const { commands, exportConcurrency } = json;
+  if (!Number.isInteger(exportConcurrency) || exportConcurrency < 1 || exportConcurrency > 10) {
+    throw new Error('DBGM-00000 Invalid export concurrency');
+  }
+  script._put('await dbgateApi.runExportQueue([');
+  let i = 0;
+  while (i < commands.length && commands[i].type !== 'zipDirectory') {
+    const reader = commands[i++];
+    const writer = commands[i++];
+    const mapping = commands[i]?.type === 'assignValue' ? commands[i++] : null;
+    const copy = commands[i++];
+    if (
+      reader.type !== 'assign' || reader.functionName !== 'restDataReader' ||
+      writer?.type !== 'assign' || copy?.type !== 'copyStream' ||
+      copy.sourceVar !== reader.variableName || copy.targetVar !== writer.variableName ||
+      (copy.colmapVar ?? null) !== (mapping?.variableName ?? null)
+    ) {
+      throw new Error('DBGM-00000 Invalid parallel export task');
+    }
+    script._put('async () => {');
+    for (const command of [reader, writer, mapping, copy]) {
+      if (command) await playJsonCommand(command, script);
+    }
+    script._put('},');
+    if (commands[i]?.type === 'endline') i++;
+  }
+  script._put(`], ${exportConcurrency});`);
+  if (commands[i]?.type === 'zipDirectory') await playJsonCommand(commands[i++], script);
+  if (i !== commands.length) throw new Error('DBGM-00000 Unexpected command after parallel export');
+}
+
 export async function jsonScriptToJavascript(json) {
   const { schedule, packageNames } = json;
   const script = new ScriptWriterJavaScript();
@@ -343,7 +377,8 @@ export async function jsonScriptToJavascript(json) {
     script.packageNames.push(packageName);
   }
 
-  await playJsonScriptWriter(json, script);
+  if (json.exportConcurrency != null) await writeExportQueue(json, script);
+  else await playJsonScriptWriter(json, script);
 
   return script.getScript(schedule);
 }

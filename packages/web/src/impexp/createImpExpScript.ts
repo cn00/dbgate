@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import moment from 'moment';
-import { ScriptWriterGeneric, ScriptWriterJavaScript, ScriptWriterJson } from 'dbgate-tools';
+import { jsonScriptToJavascript, ScriptWriterGeneric, ScriptWriterJavaScript, ScriptWriterJson } from 'dbgate-tools';
 import getAsArray from '../utility/getAsArray';
 import { getEntitySetEndpoints, isOriginalEntitySet } from '../utility/odataMetadata';
 import { getConnectionInfo, getRestApiInfo } from '../utility/metadataLoaders';
@@ -315,10 +315,21 @@ export function normalizeExportColumnMap(colmap) {
   return null;
 }
 
+export const defaultExportConcurrency = 5;
+
+export function supportsExportQueue(values) {
+  return values.sourceStorageType === 'rest' &&
+    ['duckdb', 'parquet', 'csv', 'json', 'jsonl', 'excel'].includes(values.targetStorageType);
+}
+
 export default async function createImpExpScript(extensions, values, format = undefined, detectHostConnection = false) {
   const config = getCurrentConfig();
+  const sourceList = getAsArray(values.sourceList);
+  const concurrency = Number(values.exportConcurrency ?? defaultExportConcurrency);
+  const parallel = supportsExportQueue(values) && sourceList.length > 1 && concurrency !== 1;
+  const generateJavaScript = format === 'script' && config.allowShellScripting;
   let script: ScriptWriterGeneric = new ScriptWriterJson(values.startVariableIndex || 0);
-  if (format == 'script' && config.allowShellScripting) {
+  if (generateJavaScript && !parallel) {
     script = new ScriptWriterJavaScript(values.startVariableIndex || 0);
   }
 
@@ -353,7 +364,6 @@ export default async function createImpExpScript(extensions, values, format = un
     }
   }
 
-  const sourceList = getAsArray(values.sourceList);
   let restPaths: Map<string, string> | undefined;
   if (values.sourceStorageType === 'rest') {
     if (!sourceList.length) throw new Error('DBGM-00000 Select at least one OData table');
@@ -398,6 +408,12 @@ export default async function createImpExpScript(extensions, values, format = un
   }
 
   const res = script.getScript(values.schedule);
+  if (parallel) {
+    // Writers targeting the same file (or DuckDB table) cannot run independently.
+    const targets = sourceList.map(name => getTargetName(extensions, name, values).toLowerCase());
+    if (new Set(targets).size === targets.length) res.exportConcurrency = concurrency;
+    if (generateJavaScript) return jsonScriptToJavascript(res);
+  }
   if (format == 'json') {
     res.hostConnection = hostConnection;
   }

@@ -62,6 +62,7 @@ describe('REST API connections', () => {
     cy.contains('Export').trigger('mousemove');
     cy.contains('Export advanced...').click();
     cy.testid('ImportExportConfigurator_columns_Users').should('be.visible');
+    cy.testid('SourceTargetConfig_exportConcurrency').should('have.value', '5').select('2');
     cy.testid('FormTablesSelect_removeAll').click();
     cy.testid('ImportExportConfigurator_columns_Users').should('not.exist');
     cy.testid('ImportExportTab_executeButton').should('have.class', 'disabled');
@@ -71,6 +72,7 @@ describe('REST API connections', () => {
     cy.testid('ImportExportConfigurator_columns_Orders').should('be.visible');
     cy.testid('ImportExportTab_executeButton').click();
     cy.wait('@startMulti').then(({ request }) => {
+      expect(request.body.script.exportConcurrency).to.equal(2);
       const readers = request.body.script.commands.filter(cmd => cmd.functionName === 'restDataReader');
       expect(readers.map(reader => reader.props.endpoint)).to.deep.equal(['/Users', '/sales_orders']);
     });

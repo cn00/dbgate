@@ -49,6 +49,7 @@ const dbgateApi = {
   tableWriter,
   tableReader,
   copyStream,
+  runExportQueue: require('./runExportQueue'),
   jsonLinesWriter,
   jsonLinesReader,
   jsonReader,

@@ -15,6 +15,7 @@
   import SqlEditor from '../query/SqlEditor.svelte';
   import { currentArchive, currentDatabase, extensions } from '../stores';
   import { useConnectionInfo } from '../utility/metadataLoaders';
+  import { defaultExportConcurrency, supportsExportQueue } from './createImpExpScript';
   import FilesInput from './FilesInput.svelte';
   import FormConnectionSelect from './FormConnectionSelect.svelte';
   import FormDatabaseSelect from './FormDatabaseSelect.svelte';
@@ -224,6 +225,16 @@
       data-testid="SourceTargetConfig_tablesSelect_source"
       label={_t('common.tables', { defaultMessage: 'Tables' })}
     />
+    {#if supportsExportQueue($values)}
+      <FormSelectField
+        name="exportConcurrency"
+        label={_t('importExport.concurrentTables', { defaultMessage: 'Concurrent tables' })}
+        options={Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
+        defaultSelectValue={String(defaultExportConcurrency)}
+        data-testid="SourceTargetConfig_exportConcurrency"
+        isNative
+      />
+    {/if}
   {/if}
   {#if storageType == 'database'}
     <FormSchemaSelect
