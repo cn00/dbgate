@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
 import { apiCall } from './api';
-import { downloadFromApi } from './exportFileTools';
+import { downloadExportFile } from './exportFileTools';
 import getElectron from './getElectron';
 import { showModal } from '../modals/modalTools';
 import ConfirmModal from '../modals/ConfirmModal.svelte';
@@ -13,7 +13,7 @@ export async function downloadExport(row) {
   const { runid, name } = row;
   const electron = getElectron();
   if (!electron) {
-    await downloadFromApi(`runners/export-data/${runid}/${encodeURIComponent(name)}`, name);
+    await downloadExportFile(runid, name);
     return;
   }
   const destination = await electron.showSaveDialog({ defaultPath: name });

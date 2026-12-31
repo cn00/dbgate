@@ -147,11 +147,11 @@ Writes JSON lines data file. On first line could be structure. Every line contai
   });
 ```
 
-### Advanced Export file history
+### Export file history
 
-Open **Export history** from the Advanced Export toolbar or the **+** menu to search, download or delete files after closing the export tab. **Output files** also supports deletion. Downloaded copies are independent. Only successful new Advanced Export file outputs are indexed. Existing runner files, scripts, backups and archives retain their previous lifecycle.
+Open **Export history** from the Advanced Export toolbar or the **+** menu to search, download or delete files after closing the export tab. **Output files** also supports deletion. Downloaded copies are independent. Web quick exports and Advanced Export share the same history and retention policy. Quick export automatically downloads the completed file. Desktop quick exports save directly to the chosen path. Existing runner files, scripts, backups and archives retain their previous lifecycle.
 
-The API stores each job under `exports/<runid>/` in its data directory. Use one API process per workspace. Signed-in users see their own exports. Anonymous access depends on an identifier in browser local storage. Clearing that storage loses access to earlier anonymous downloads. Desktop history belongs to the local workspace.
+The default output location is `~/.dbgate/exports/<runid>/output/`, with ownership and completion metadata in the adjacent `record.json`. With a custom workspace the location is `<WORKSPACE_DIR>/exports/<runid>/output/`. The `run/` directory is reserved for other runner jobs. Use one API process per workspace. Signed-in users see their own exports. Anonymous access depends on an identifier in browser local storage. Clearing that storage loses access to earlier anonymous downloads. Desktop history belongs to the local workspace.
 
 | API environment variable | Default | Purpose |
 | --- | ---: | --- |

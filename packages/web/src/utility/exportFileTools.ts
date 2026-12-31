@@ -63,22 +63,23 @@ async function runImportExportScript({
   afterFinish = null,
   hostConnection = null,
 }) {
-  const electron = getElectron();
-
   let runid;
   let isCanceled = false;
   let finishErrorMessage = null;
 
   if (hostConnection) {
     runid = uuidv1();
-    await apiCall('database-connections/eval-json-script', {
+    const resp = await apiCall('database-connections/eval-json-script', {
       runid,
       conid: hostConnection.conid,
       database: hostConnection.database,
       script,
+      trackExport: true,
     });
+    if (resp?.errorMessage) return;
   } else {
-    const resp = await apiCall('runners/start', { script });
+    const resp = await apiCall('runners/start', { script, trackExport: true });
+    if (!resp?.runid) return;
     runid = resp.runid;
   }
 
@@ -133,7 +134,7 @@ async function runImportExportScript({
       showSnackbarError(finishErrorMessage);
     } else {
       showSnackbarInfo(finishedMessage);
-      if (afterFinish) afterFinish();
+      if (afterFinish) afterFinish(runid);
     }
   }
 
@@ -145,7 +146,6 @@ async function runImportExportScript({
 export async function saveExportedFile(
   filters,
   defaultPath,
-  extension,
   dataName,
   getScript: (filaPath: string) => {},
   hostConnection = null
@@ -153,7 +153,6 @@ export async function saveExportedFile(
   const electron = getElectron();
 
   let filePath;
-  let pureFileName;
   if (electron) {
     filePath = await electron.showSaveDialog({
       filters,
@@ -161,9 +160,9 @@ export async function saveExportedFile(
       properties: ['showOverwriteConfirmation'],
     });
   } else {
-    const resp = await apiCall('files/generate-uploads-file', { extension });
-    filePath = resp.filePath;
-    pureFileName = resp.fileName;
+    // The runner uses exports/<runid>/output as its working directory.
+    // A table or query label must never select a directory or a hidden file.
+    filePath = defaultPath.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+/, '_');
   }
 
   if (!filePath) return;
@@ -181,11 +180,7 @@ export async function saveExportedFile(
       defaultMessage: 'Export {dataName} finished',
       values: { dataName },
     }),
-    afterFinish: () => {
-      if (!electron) {
-        downloadFromApi(`uploads/get?file=${pureFileName}`, defaultPath);
-      }
-    },
+    afterFinish: electron ? null : runid => downloadExportFile(runid, filePath),
     hostConnection,
   });
 }
@@ -243,7 +238,6 @@ export async function exportQuickExportFile(dataName, reader, format: QuickExpor
     await saveExportedFile(
       [{ name: format.label, extensions: [format.extension] }],
       `${dataName}.${format.extension}`,
-      format.extension,
       dataName,
       filePath => generateQuickExportScript(reader, format, filePath, dataName, columnMap, progressName),
       reader.hostConnection
@@ -290,6 +284,10 @@ function reportExportWriteFailure(result): boolean {
   }
   if (result?.errorMessage) return true; // apiCall already showed this error
   return false;
+}
+
+export function downloadExportFile(runid: string, name: string) {
+  return downloadFromApi(`runners/export-data/${runid}/${encodeURIComponent(name)}`, name);
 }
 
 export async function downloadFromApi(route: string, donloadName: string) {

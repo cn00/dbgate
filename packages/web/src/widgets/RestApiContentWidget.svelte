@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getConnectionInfo, useRestApiInfo } from '../utility/metadataLoaders';
+  import { useRestApiInfo } from '../utility/metadataLoaders';
   import openNewTab from '../utility/openNewTab';
   import LoadingInfo from '../elements/LoadingInfo.svelte';
   import ErrorInfo from '../elements/ErrorInfo.svelte';
@@ -19,7 +19,6 @@
   import createQuickExportMenu from '../utility/createQuickExportMenu';
   import { exportQuickExportFile } from '../utility/exportFileTools';
   import { openImportExportTab } from '../utility/importExportTools';
-  import { extractShellConnectionHostable, extractShellHostConnection } from '../impexp/createImpExpScript';
 
   export let conid;
   export let isOData = false;
@@ -203,20 +202,16 @@
     if (!isOData) return [];
     const exportMenu = createQuickExportMenu(
       format => async () => {
-        const connection = await getConnectionInfo({ conid });
-        const shell = extractShellConnectionHostable(connection, '_api_database_');
-        exportQuickExportFile(
+        await exportQuickExportFile(
           endpoint.name,
           {
             functionName: 'restDataReader',
             props: {
-              ...shell,
               conid,
               endpoint: endpoint.path,
               parameters: {},
               server,
             },
-            hostConnection: extractShellHostConnection(connection, '_api_database_'),
           },
           format
         );
