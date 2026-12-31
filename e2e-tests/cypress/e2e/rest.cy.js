@@ -156,9 +156,8 @@ describe('REST API connections', () => {
     cy.contains('Export advanced...').click();
     cy.testid('ImportExportConfigurator_columns_Users').click();
     cy.wait('@odataMetadata').its('request.body.endpoint').should('eq', '/$metadata');
-    cy.get('#myModal input[type="text"]').then(inputs => {
-      expect([...inputs].map(input => input.value)).to.deep.equal(['name', '', 'name']);
-    });
+    cy.testid('ColumnMapModal_sourceName').should('have.text', 'name');
+    cy.get('#myModal tbody input[type="text"]').last().should('have.value', 'name');
     cy.get('#myModal input[value="OK"]').click();
     cy.testid('RestApiContentWidget_expand_Users').click();
     cy.wait('@odataMetadata').its('request.body.endpoint').should('eq', '/$metadata');
@@ -203,9 +202,22 @@ describe('REST API connections', () => {
     cy.contains('Export').trigger('mousemove');
     cy.contains('Export advanced...').click();
     cy.testid('ImportExportConfigurator_columns_Users').click();
-    cy.get('#myModal input[type="text"]').then(inputs => {
-      expect([...inputs].map(input => input.value)).to.deep.equal(['id', '', 'id', 'name', '', 'name']);
-    });
+    cy.testid('ColumnMapModal_sourceName').should('have.length', 2).first().should('have.text', 'id');
+    cy.testid('ColumnMapModal_sourceName').last().should('have.text', 'name');
+    cy.testid('ColumnMapModal_selectAll').uncheck();
+    cy.get('#myModal input[value="OK"]').should('have.class', 'disabled');
+    cy.testid('ColumnMapModal_sourceSearch').type('NAM');
+    cy.testid('ColumnMapModal_sourceName').should('have.length', 1).and('have.text', 'name');
+    cy.testid('ColumnMapModal_selectAll').check();
+    cy.get('#myModal tbody input[type="text"]').last().clear().type('full_name');
+    cy.testid('ColumnMapModal_sourceSearch').clear();
+    cy.testid('ColumnMapModal_use_id').should('not.be.checked');
+    cy.testid('ColumnMapModal_use_name').should('be.checked');
+    cy.testid('ColumnMapModal_selectAll').should('have.prop', 'indeterminate', true);
+    cy.get('#myModal input[value="OK"]').click();
+    cy.testid('ImportExportConfigurator_columns_Users').click();
+    cy.get('#myModal tbody input[type="text"]').last().should('have.value', 'full_name');
+    cy.testid('ColumnMapModal_use_id').should('not.be.checked');
     cy.get('@odataExecute.all').should('have.length', 0);
   });
 

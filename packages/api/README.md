@@ -61,6 +61,8 @@ For OData Advanced Export, use **Source configuration → Tables** to select one
 **All tables** adds all readable entity sets. **Remove all** clears the selection. Each table has its own column mapping and filters.
 
 In Advanced Export, open **Map source tables/files → Columns** to set a **Filter** next to each source column.
+Search **Source column** to narrow the list by field name. The **Use** header checkbox selects or clears only the visible rows.
+The search does not filter exported data. Source names are read-only. Edit **Target column** to rename fields in the output.
 The same mappings can be passed to `copyStream` through `options.columns`.
 
 ```js

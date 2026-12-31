@@ -5,8 +5,6 @@
   import FormStyledButton from '../buttons/FormStyledButton.svelte';
   import ColumnMapColumnDropdown from '../elements/ColumnMapColumnDropdown.svelte';
   import Link from '../elements/Link.svelte';
-  import TableControl from '../elements/TableControl.svelte';
-  import CheckboxField from '../forms/CheckboxField.svelte';
 
   import FormProvider from '../forms/FormProvider.svelte';
   import FormSubmit from '../forms/FormSubmit.svelte';
@@ -67,12 +65,34 @@
 
   let value = initialValue?.length > 0 ? initialValue : resetValue;
 
+  let sourceSearch = '';
+  $: query = sourceSearch.trim().toLowerCase();
+  // Keep the original position for every edit.
+  $: visibleRows = value
+    .map((column, mappingIndex) => ({ mappingIndex, column }))
+    .filter(({ column }) => !query || column.src?.toLowerCase().includes(query));
+  $: selectedCount = visibleRows.filter(({ column }) => !column.skip).length;
+  $: allSelected = visibleRows.length > 0 && selectedCount === visibleRows.length;
+
+  function setVisibleSelection(checked: boolean) {
+    const visible = new Set(visibleRows.map(row => row.mappingIndex));
+    value = value.map((column, i) => visible.has(i) ? { ...column, skip: !checked, ignore: false } : column);
+  }
+
+  function updateRow(index, changes) {
+    value = value.map((column, i) => i === index ? { ...column, ...changes, ignore: false } : column);
+  }
+
   let validationError;
 
   function validate() {
     validationError = null;
     if (!value) return;
     if (value.length == 0) return;
+    if (value.every(row => row.skip)) {
+      validationError = _t('columnMapModal.selectColumn', { defaultMessage: 'Select at least one column' });
+      return;
+    }
     if (value.some(x => !x.src || !x.dst)) {
       validationError = _t('columnMapModal.sourceAndTargetColumnsMustBeDefined', { defaultMessage: 'Source and target columns must be defined' });
       return;
@@ -116,61 +136,114 @@
       </div>
     {/if}
 
-    <TableControl
-      columns={[
-        { fieldName: 'use', header: _t('columnMapModal.use', { defaultMessage: 'Use' }), slot: 4 },
-        { fieldName: 'src', header: _t('columnMapModal.sourceColumn', { defaultMessage: 'Source column' }), slot: 1 },
-        { fieldName: 'filter', header: _t('columnMapModal.filter', { defaultMessage: 'Filter' }), slot: 5 },
-        { fieldName: 'dst', header: _t('columnMapModal.targetColumn', { defaultMessage: 'Target column' }), slot: 2 },
-        { fieldName: 'actions', header: '', slot: 3 },
-      ]}
-      rows={value || []}
-      emptyMessage={_t('columnMapModal.noTransformDefined', { defaultMessage: 'No transform defined' })}
-    >
-      <svelte:fragment slot="4" let:row let:index>
-        <CheckboxField
-          checked={!row['skip']}
-          on:change={e =>
-            (value = (value || []).map((x, i) => (i == index ? { ...x, skip: !e.target.checked, ignore: false } : x)))}
-        />
-      </svelte:fragment>
-      <svelte:fragment slot="1" let:row let:index>
-        <ColumnMapColumnDropdown
-          value={row['src']}
-          onChange={column =>
-            (value = (value || []).map((x, i) => (i == index ? { ...x, src: column, ignore: false } : x)))}
-          tableInfo={sourceTableInfo}
-        />
-      </svelte:fragment>
-      <svelte:fragment slot="5" let:row let:index>
-        <div class="column-filter">
-          <DataFilterControl
-            uniqueName={`columnMap_${index}`}
-            columnName={row.src}
-            filterBehaviour={evalFilterBehaviour}
-            filter={row.filter || ''}
-            setFilter={filter => {
-              value = value.map((item, i) => (i === index ? { ...item, filter, ignore: false } : item));
-            }}
-          />
-        </div>
-      </svelte:fragment>
-      <svelte:fragment slot="2" let:row let:index>
-        <ColumnMapColumnDropdown
-          value={row['dst']}
-          onChange={column =>
-            (value = (value || []).map((x, i) => (i == index ? { ...x, dst: column, ignore: false } : x)))}
-          tableInfo={targetTableInfo}
-        />
-      </svelte:fragment>
-      <svelte:fragment slot="3" let:index>
-        <Link
-          onClick={() => {
-            value = value.filter((x, i) => i != index);
-          }}>{_t('common.Remove', { defaultMessage: 'Remove' })}</Link
-        >
-      </svelte:fragment>
-    </TableControl>
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <label class="select-all">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                indeterminate={selectedCount > 0 && !allSelected}
+                disabled={!visibleRows.length}
+                data-testid="ColumnMapModal_selectAll"
+                on:change={e => setVisibleSelection(e.currentTarget.checked)}
+              />
+              {_t('columnMapModal.use', { defaultMessage: 'Use' })}
+            </label>
+          </th>
+          <th>
+            <label>
+              {_t('columnMapModal.sourceColumn', { defaultMessage: 'Source column' })}
+              <input
+                type="search"
+                class="source-search"
+                data-testid="ColumnMapModal_sourceSearch"
+                placeholder={_t('columnMapModal.filterColumns', { defaultMessage: 'Filter columns' })}
+                bind:value={sourceSearch}
+                on:keydown={e => {
+                  if (e.key === 'Enter') e.preventDefault();
+                  if (e.key === 'Escape') e.stopPropagation();
+                }}
+              />
+            </label>
+          </th>
+          <th>{_t('columnMapModal.filter', { defaultMessage: 'Filter' })}</th>
+          <th>{_t('columnMapModal.targetColumn', { defaultMessage: 'Target column' })}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each visibleRows as { column, mappingIndex }, index (mappingIndex)}
+          <tr>
+            <td>
+              <input
+                type="checkbox"
+                checked={!column.skip}
+                data-testid={`ColumnMapModal_use_${column.src}`}
+                on:change={e => updateRow(mappingIndex, { skip: !e.currentTarget.checked })}
+              />
+            </td>
+            <td>
+              {#if column.src && !column.manualSource}
+                <span class="source-name" data-testid="ColumnMapModal_sourceName">{column.src}</span>
+              {:else if sourceTableInfo?.columns?.length}
+                <select
+                  data-testid="ColumnMapModal_chooseSource"
+                  on:change={e => updateRow(mappingIndex, { src: e.currentTarget.value, dst: column.dst || e.currentTarget.value })}
+                >
+                  <option value="" disabled selected>{_t('columnMapModal.chooseColumn', { defaultMessage: 'Select column' })}</option>
+                  {#each sourceTableInfo.columns as column}
+                    <option value={column.columnName}>{column.columnName}</option>
+                  {/each}
+                </select>
+              {:else}
+                <ColumnMapColumnDropdown
+                  value={column.src}
+                  onChange={src => updateRow(mappingIndex, { src, manualSource: true })}
+                  tableInfo={null}
+                />
+              {/if}
+            </td>
+            <td>
+              <div class="column-filter">
+                <DataFilterControl
+                  uniqueName={`columnMap_${index}`}
+                  columnName={column.src}
+                  filterBehaviour={evalFilterBehaviour}
+                  filter={column.filter || ''}
+                  setFilter={filter => {
+                    updateRow(mappingIndex, { filter });
+                  }}
+                />
+              </div>
+            </td>
+            <td>
+              <ColumnMapColumnDropdown
+                value={column.dst}
+                onChange={dst => updateRow(mappingIndex, { dst })}
+                tableInfo={targetTableInfo}
+              />
+            </td>
+            <td>
+              <Link
+                onClick={() => {
+                  value = value.filter((_, i) => i !== mappingIndex);
+                }}>{_t('common.Remove', { defaultMessage: 'Remove' })}</Link
+              >
+            </td>
+          </tr>
+        {:else}
+          <tr>
+            <td colspan="5">
+              {query
+                ? _t('columnMapModal.noMatchingColumns', { defaultMessage: 'No matching columns' })
+                : _t('columnMapModal.noTransformDefined', { defaultMessage: 'No transform defined' })}
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
 
     {#if validationError}
       <div class="error-result">
@@ -185,7 +258,7 @@
         disabled={!!validationError}
         on:click={() => {
           closeCurrentModal();
-          onConfirm(!value || value.length == 0 || !differentFromReset ? null : value);
+          onConfirm(!value.length || !differentFromReset ? null : value.map(row => _.omit(row, 'manualSource')));
         }}
       />
       <FormStyledButton type="button" value="Close" on:click={closeCurrentModal} />
@@ -193,7 +266,8 @@
         type="button"
         value={_t('columnMapModal.addColumn', { defaultMessage: 'Add column' })}
         on:click={() => {
-          value = [...(value || []), {}];
+          sourceSearch = '';
+          value = [...value, {}];
         }}
       />
       <FormStyledButton
@@ -201,6 +275,7 @@
         value={_t('columnMapModal.reset', { defaultMessage: 'Reset' })}
         disabled={!differentFromReset}
         on:click={() => {
+          sourceSearch = '';
           value = resetValue;
         }}
       />
@@ -209,6 +284,49 @@
 </FormProvider>
 
 <style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  th, td {
+    border: var(--theme-table-border);
+    padding: 5px;
+  }
+  th {
+    background: var(--theme-table-header-background);
+  }
+  td {
+    background: var(--theme-table-cell-background);
+  }
+  td:first-child {
+    text-align: center;
+  }
+  .select-all {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .source-search {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 130px;
+    margin-top: 4px;
+    padding: 5px 8px;
+    background: var(--theme-input-background);
+    color: var(--theme-input-foreground);
+    border: var(--theme-input-border);
+    border-radius: var(--dim-radius-md);
+    font-weight: normal;
+  }
+  .source-name {
+    overflow-wrap: anywhere;
+  }
   .column-filter {
     min-width: 135px;
   }
