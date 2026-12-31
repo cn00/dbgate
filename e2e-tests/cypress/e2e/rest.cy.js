@@ -62,6 +62,7 @@ describe('REST API connections', () => {
     cy.contains('Export').trigger('mousemove');
     cy.contains('Export advanced...').click();
     cy.testid('ImportExportConfigurator_columns_Users').should('be.visible');
+    cy.testid('SourceTargetConfig_storageType_target').select('duckdb');
     cy.testid('SourceTargetConfig_exportConcurrency').should('have.value', '5').select('2');
     cy.testid('FormTablesSelect_removeAll').click();
     cy.testid('ImportExportConfigurator_columns_Users').should('not.exist');
@@ -73,6 +74,9 @@ describe('REST API connections', () => {
     cy.testid('ImportExportTab_executeButton').click();
     cy.wait('@startMulti').then(({ request }) => {
       expect(request.body.script.exportConcurrency).to.equal(2);
+      const writers = request.body.script.commands.filter(cmd => cmd.functionName === 'duckdbWriter@dbgate-plugin-duckdb');
+      expect(writers.map(cmd => cmd.props.fileName)).to.deep.equal(['REST OData.duckdb', 'REST OData.duckdb']);
+      expect(writers.map(cmd => cmd.props.tableName)).to.deep.equal(['Users', 'Orders']);
       const readers = request.body.script.commands.filter(cmd => cmd.functionName === 'restDataReader');
       expect(readers.map(reader => reader.props.endpoint)).to.deep.equal(['/Users', '/sales_orders']);
     });

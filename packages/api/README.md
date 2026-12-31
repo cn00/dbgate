@@ -60,6 +60,9 @@ Copies data from reader into writer. Reader and writer should be created from fu
 For OData Advanced Export, use **Source configuration → Tables** to select one or more entity sets on the same server.
 **All tables** adds all readable entity sets. **Remove all** clears the selection. Each table has its own column mapping and filters.
 
+DuckDB and SQLite exports use the OData connection display name for the shared output file.
+For example, the connection `duckdb_odata` produces `duckdb_odata.duckdb`. Unnamed connections use `export` as the base name.
+
 **Concurrent tables** defaults to 5 for OData exports to DuckDB, CSV, JSON, JSONL, Excel and Parquet.
 Choose 1–10 to match the service's request limits. Selecting 1 runs the tables in sequence.
 As each table finishes, the next starts. Pages of a single table are read in order.

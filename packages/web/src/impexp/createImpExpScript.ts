@@ -364,10 +364,17 @@ export default async function createImpExpScript(extensions, values, format = un
     }
   }
 
+  let targetValues = values;
   let restPaths: Map<string, string> | undefined;
   if (values.sourceStorageType === 'rest') {
     if (!sourceList.length) throw new Error('DBGM-00000 Select at least one OData table');
     restPaths = await getRestPaths(values);
+    if (['duckdb', 'sqlite'].includes(values.targetStorageType)) {
+      // REST uses a synthetic database name. Give every table the same output
+      // file base without changing the saved connection or individual table names.
+      const connection = await getConnectionInfo({ conid: values.sourceConnectionId });
+      targetValues = { ...values, sourceDatabaseName: connection?.displayName?.trim() || 'export' };
+    }
   }
   for (const sourceName of sourceList) {
     const sourceVar = script.allocVariable();
@@ -381,7 +388,7 @@ export default async function createImpExpScript(extensions, values, format = un
     script.assign(
       targetVar,
       // @ts-ignore
-      ...getTargetExpr(extensions, sourceName, values, targetConnection, targetDriver, hostConnection)
+      ...getTargetExpr(extensions, sourceName, targetValues, targetConnection, targetDriver, hostConnection)
     );
 
     const colmap = normalizeExportColumnMap(values[`columns_${sourceName}`]);
