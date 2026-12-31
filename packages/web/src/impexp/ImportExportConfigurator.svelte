@@ -358,6 +358,10 @@
                   data-testid={`ImportExportConfigurator_errorInfoIcon_${row}`}
                 />
               {/if}
+            {:else if progressHolder[row]?.skippedEmpty}
+              <span data-testid={`ImportExportConfigurator_skipped_${row}`}>
+                {_t('importExport.skippedEmpty', { defaultMessage: 'Skipped (no rows)' })}
+              </span>
             {:else if progressHolder[row]?.status == 'done'}
               <FontIcon icon="img ok" />
               {#if progressHolder[row]?.writtenRowCount}

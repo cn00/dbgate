@@ -62,6 +62,7 @@ async function copyStream(input, output, options) {
         msgtype: 'progress',
         progressName,
         status: 'done',
+        ...(output.skippedEmpty ? { skippedEmpty: true, writtenRowCount: 0 } : {}),
       });
     }
   } catch (err) {

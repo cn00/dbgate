@@ -64,6 +64,8 @@ For OData Advanced Export, use **Source configuration → Tables** to select one
 Choose 1–10 to match the service's request limits. Selecting 1 runs the tables in sequence.
 As each table finishes, the next starts. Pages of a single table are read in order.
 DuckDB tables share one output database with independent transactions. SQLite and live database targets run sequentially.
+DuckDB, SQLite and Parquet file exports skip dynamic sources with no rows, including empty filter results.
+These show **Skipped (no rows)** and the queue continues. An explicit schema still allows an empty table to be created.
 If a copy fails, the queue stops taking new tables and waits for active copies to finish. Completed tables remain in the output.
 ZIP creation starts only after all copies succeed.
 

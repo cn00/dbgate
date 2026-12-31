@@ -212,7 +212,7 @@ module.exports = {
       progressData.status === 'running'
         ? `Processing ${name}...`
         : progressData.status === 'done'
-          ? `Finished ${name}`
+          ? progressData.skippedEmpty ? `Skipped ${name} (no rows)` : `Finished ${name}`
           : progressData.status === 'error'
             ? { severity: 'error', message: `${name}: ${progressData.errorMessage || 'Failed'}` }
             : `Processed ${rowCount} rows from ${name}`

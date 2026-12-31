@@ -212,7 +212,12 @@ class FileWriter extends Writable {
 
   _final(callback) {
     const finish = async () => {
-      if (!this.dbhan) throw new Error('DBGM-00000 Export received no column structure');
+      // A dynamic source with no matching rows never emits a fixed header.
+      // No file or transaction has been opened, so there is nothing to commit.
+      if (!this.dbhan) {
+        this.skippedEmpty = true;
+        return;
+      }
       this.chunkWriter.flush();
       const appender = this.appender;
       this.appender = null;
