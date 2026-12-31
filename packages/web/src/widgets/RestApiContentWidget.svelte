@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useRestApiInfo } from '../utility/metadataLoaders';
+  import { getConnectionInfo, useRestApiInfo } from '../utility/metadataLoaders';
   import openNewTab from '../utility/openNewTab';
   import LoadingInfo from '../elements/LoadingInfo.svelte';
   import ErrorInfo from '../elements/ErrorInfo.svelte';
@@ -15,6 +15,11 @@
   import { databaseObjectAppObjectSearchSettings, getDatabaseObjectAppObjectSearchSettings } from '../stores';
   import DropDownButton from '../buttons/DropDownButton.svelte';
   import TokenizedFilteredText from './TokenizedFilteredText.svelte';
+  import contextMenu from '../utility/contextMenu';
+  import createQuickExportMenu from '../utility/createQuickExportMenu';
+  import { exportQuickExportFile } from '../utility/exportFileTools';
+  import { openImportExportTab } from '../utility/importExportTools';
+  import { extractShellConnectionHostable, extractShellHostConnection } from '../impexp/createImpExpScript';
 
   export let conid;
   export let isOData = false;
@@ -236,6 +241,46 @@
   function selectCategory(categoryName: string) {
     selectedCategoryName = categoryName;
   }
+
+  function createEntitySetMenu(endpoint) {
+    if (!isOData) return [];
+    const exportMenu = createQuickExportMenu(
+      format => async () => {
+        const connection = await getConnectionInfo({ conid });
+        const shell = extractShellConnectionHostable(connection, '_api_database_');
+        exportQuickExportFile(
+          endpoint.name,
+          {
+            functionName: 'restDataReader',
+            props: {
+              ...shell,
+              conid,
+              endpoint: endpoint.path,
+              parameters: {},
+              server,
+            },
+            hostConnection: extractShellHostConnection(connection, '_api_database_'),
+          },
+          format
+        );
+      },
+      {
+        onClick: () => {
+          openImportExportTab({
+            sourceStorageType: 'rest',
+            sourceConnectionId: conid,
+            sourceDatabaseName: '_api_database_',
+            sourceList: [endpoint.name],
+            sourceRestEndpoint: endpoint.path,
+            sourceRestParameters: {},
+            sourceRestServer: server,
+          });
+        },
+      },
+      { tag: 'export' }
+    );
+    return [exportMenu].filter(Boolean);
+  }
 </script>
 
 <div class="rest-api-widget" class:odata={isOData} data-testid="RestApiContentWidget_container">
@@ -321,6 +366,7 @@
             <button
               type="button"
               class="entity-set-main"
+              use:contextMenu={createEntitySetMenu(endpoint)}
               data-testid={`RestApiContentWidget_entitySet_${endpoint.name}`}
               on:click={() => openEndpoint(endpoint)}
             >

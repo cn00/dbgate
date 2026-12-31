@@ -37,6 +37,13 @@ describe('REST API connections', () => {
     cy.themeshot('rest-odata-query');
   });
 
+  it('offers export formats for OData entity sets', () => {
+    cy.contains('REST OData').click();
+    cy.testid('RestApiContentWidget_entitySet_Users').rightclick();
+    cy.contains('Export').trigger('mousemove');
+    cy.contains('Export advanced...').should('be.visible');
+  });
+
   it('shows OData entity sets as tables when API info has no parsed metadata', () => {
     cy.intercept('POST', '**/rest-connections/get-api-info', {
       categories: [

@@ -1,4 +1,5 @@
 const queryReader = require('./queryReader');
+const restDataReader = require('./restDataReader');
 const runScript = require('./runScript');
 const tableWriter = require('./tableWriter');
 const tableReader = require('./tableReader');
@@ -43,6 +44,7 @@ const unzipJsonLinesFile = require('./unzipJsonLinesFile');
 
 const dbgateApi = {
   queryReader,
+  restDataReader,
   runScript,
   tableWriter,
   tableReader,

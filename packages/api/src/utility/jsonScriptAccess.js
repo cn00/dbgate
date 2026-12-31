@@ -36,6 +36,7 @@ const FILE_FUNCTIONS = [
   'archiveWriter',
 ];
 const DATABASE_READERS = ['tableReader', 'queryReader'];
+const REST_READERS = ['restDataReader'];
 const DATABASE_WRITERS = ['tableWriter'];
 // readers and writers of file format plugins, e.g. reader@dbgate-plugin-csv
 const PLUGIN_FUNCTION_RE = /^[A-Za-z_$][\w$]*@dbgate-plugin-[\w-]+$/;
@@ -107,7 +108,10 @@ async function checkTableWrite({ conid, database }, schemaName, pureName, req) {
 async function checkShellFunctionCall(functionName, props, req, hostConnection = null) {
   if (!_.isString(functionName)) throw new Error('DBGM-00000 Invalid function in script');
   const isFileFunction = FILE_FUNCTIONS.includes(functionName) || PLUGIN_FUNCTION_RE.test(functionName);
-  const isDatabaseFunction = DATABASE_READERS.includes(functionName) || DATABASE_WRITERS.includes(functionName);
+  const isDatabaseFunction =
+    DATABASE_READERS.includes(functionName) ||
+    DATABASE_WRITERS.includes(functionName) ||
+    REST_READERS.includes(functionName);
   if (!isFileFunction && !isDatabaseFunction) {
     throw new Error(`DBGM-00000 Function ${functionName.substring(0, 100)} is not allowed in scripts`);
   }
@@ -142,6 +146,17 @@ async function checkShellFunctionCall(functionName, props, req, hostConnection =
 
   const mode = isWriterFunction(functionName) ? 'write' : 'read';
   await testStandardPermission(mode == 'write' ? 'dbops/import' : 'dbops/export', req);
+  if (REST_READERS.includes(functionName)) {
+    const restConid = props?.conid || props?.connection?._id;
+    if (restConid) {
+      await testConnectionPermission(restConid, req);
+    } else if (_.isPlainObject(props?.connection)) {
+      await require('../controllers/connections').testConnectionDefinitionPermission(props.connection, req);
+    } else {
+      throw new Error('DBGM-00000 REST export connection is not specified');
+    }
+    return;
+  }
   const used = await checkConnectionUse(connection, mode, req, hostConnection);
   if (used && functionName == 'tableWriter') {
     await checkTableWrite(used, props?.schemaName, props?.pureName, req);

@@ -121,7 +121,7 @@ export function extractShellHostConnection(connection, database) {
 }
 
 async function getConnection(extensions, storageType, conid, database) {
-  if (storageType == 'database' || storageType == 'query') {
+  if (storageType == 'database' || storageType == 'query' || storageType == 'rest') {
     const conn = await getConnectionInfo({ conid });
     const driver = findEngineDriver(conn, extensions);
     const connection = extractShellConnection(conn, database);
@@ -160,6 +160,18 @@ function getSourceExpr(extensions, sourceName, values, sourceConnection, sourceD
         ...extractDriverApiParameters(values, 'source', sourceDriver),
         queryType: values.sourceQueryType,
         query: values.sourceQueryType == 'json' ? JSON.parse(values.sourceQuery) : values.sourceQuery,
+      },
+    ];
+  }
+  if (sourceStorageType == 'rest') {
+    return [
+      'restDataReader',
+      {
+        ...connectionParams,
+        conid: values.sourceConnectionId,
+        endpoint: values.sourceRestEndpoint,
+        parameters: values.sourceRestParameters || {},
+        server: values.sourceRestServer,
       },
     ];
   }

@@ -51,6 +51,11 @@
             label: _t('common.database', { defaultMessage: 'Database' }),
             directions: ['source', 'target'],
           },
+          {
+            value: 'rest',
+            label: 'REST API',
+            directions: ['source'],
+          },
           ...$extensions.fileFormats.map(format => ({
             value: format.storageType,
             label: `${format.name} files(s)`,
@@ -177,7 +182,7 @@
     {/if}
   {/if}
 
-  {#if storageType == 'database' || storageType == 'query'}
+  {#if storageType == 'database' || storageType == 'query' || storageType == 'rest'}
     <FormConnectionSelect name={connectionIdField} label={_t('common.server', { defaultMessage: 'Server' })} {direction}  isNative={true} />
     {#if !$connectionInfo?.singleDatabase}
       <FormDatabaseSelect conidName={connectionIdField} name={databaseNameField} label={_t('common.database', { defaultMessage: 'Database' })}  isNative={true} />
